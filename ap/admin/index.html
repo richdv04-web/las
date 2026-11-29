@@ -668,6 +668,12 @@ body{transition:padding-left .3s cubic-bezier(.32,.72,0,1)}
 .mx .mbr .n{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;white-space:nowrap}
 .mx .mbr .tr{display:block;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.mx .mbr .tr i{display:block;height:100%;border-radius:99px;background:var(--bc)}
 .mx .mbr .v{text-align:right;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.mx .mbr .v b{color:var(--fg);font-weight:700;font-size:14.5px}
+.mav .dl2{text-align:center;margin-top:12px}.mav .mbr{margin-top:26px;padding:20px 4px 6px;border-top:1px solid var(--ln)}
+.mav .mbr .t0{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.mav .mbr .r{display:grid;grid-template-columns:104px minmax(0,1fr) 54px;gap:12px;align-items:center;padding:12px 0}
+.mav .mbr .n{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.mav .mbr .tr{display:block;height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.mav .mbr .tr i{display:block;height:100%;border-radius:99px;background:var(--bc)}
+.mav .mbr .v{text-align:right;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.mav .mbr .v b{color:var(--fg);font-weight:700;font-size:15px}
 </style></head><body><aside class="side" id="side"><div class="sgh"><span class="wm">L.A.S<i></i></span></div><div class="sg">메뉴</div><button class="pl nv act" id="nvd" data-v="dash"></button><button class="pl nv" id="nvr" data-v="roster" style="display:none"></button><button class="pl nv" id="nvp" data-v="resp" style="display:none"></button><button class="pl nv" id="nvk" data-v="key" style="display:none"></button><div class="sg">공유</div><button class="pl" id="blink" aria-label="설문 링크"></button><button class="pl pri" id="bcp" aria-label="이미지 복사"></button><button class="pl" id="bsv" aria-label="저장"></button><div class="sg">도구</div><button class="pl" id="bref" aria-label="새로고침"></button></aside><div class="scrim" id="scrim"></div><header class="top"><div class="in"><button class="ib" id="sbt" aria-label="사이드바" style="display:none"></button><button class="ib" id="thm"></button><span class="sp"></span><span class="wm">L.A.S<i></i></span></div></header>
 <main class="wrap" id="root"><div class="sk"></div><div class="sk" style="width:60%"></div><div class="sk" style="height:160px;border-radius:20px"></div></main>
 <div class="mo" id="wm"><div class="sh"><div class="hd2"><h3 style="margin:0">주차 선택</h3><button class="xb" id="wx" aria-label="닫기"></button></div><div class="sub">금요일 기준 주차 · 신청일 다음 주 월~일 AP</div><input class="fld" id="wq" placeholder="월 바로가기 (예: 202612)" inputmode="numeric" autocomplete="off" maxlength="7" style="margin-bottom:10px"><div class="wl" id="wl"></div></div></div>
@@ -1305,10 +1311,10 @@ function monthBlock(x,all){
 function monthPrev(i){var gk=glab(gstart(CY)),pm=gk.m-1,py=gk.y;if(pm<1){pm=12;py--}var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})});return pws.length?wmean(pws,i):null}
 function dpl(d){return d==null?'':'<div class="dl2'+(d>0?' up':d<0?' dn':'')+'">전월 대비 '+(d>0?'+':'')+d+'%p</div>'}
 function monthAvgBlock(C,all,bi){if(!C.ml)return '';var MA=monthAvg(CY);if(!MA||!MA.n)return '';
-  var bb=all?null:MA.bs[bi],rate=all?MA.respP:bb.rate,pv=monthPrev(all?null:bi),d=pv==null?null:Math.round(rate)-Math.round(pv),wk=all?MA.wk:bb.plan/MA.n;
-  var h='<div class="sec">'+MA.label+'월 전체</div><div class="gl mx"><div class="mh"><b>'+(all?'전체 월평균 응답률':'월평균 응답률')+'</b><span>'+MA.n+'주 평균</span></div><div class="st2"><div><div class="k">응답률</div><div class="n2">'+rate.toFixed(1)+'<small>%</small></div>'+dpl(d)+'</div><div><div class="k">주평균 AP 예정</div><div class="n2">'+Math.round(wk)+'<small>건</small></div></div></div>';
-  if(all)h+='<div class="mbr"><div class="t0">지점별 월평균 응답률</div>'+MA.bs.map(function(b,i){return '<div class="r" style="--bc:var('+BC[i%3]+')"><span class="n">'+dot(i)+esc(b.team)+'</span><span class="tr"><i style="width:'+Math.max(0,Math.min(100,b.rate))+'%"></i></span><span class="v"><b>'+b.rate.toFixed(1)+'</b>%</span></div>'}).join('')+'</div>';
-  return h+'</div>'}
+  var bb=all?null:MA.bs[bi],rate=all?MA.respP:bb.rate,pv=monthPrev(all?null:bi),d=pv==null?null:Math.round(rate)-Math.round(pv),col=all?'var(--fg)':'var(--bc)';
+  var h='<div class="sec">'+MA.label+'월 전체</div><section class="nh mav"><div class="nh-g">'+arc(rate,col)+'<div class="nh-c"><div class="nh-n">'+Math.round(rate)+'<small>%</small></div></div></div><div class="nh-cap">'+(all?'전체 ':'')+'월평균 응답률<em>'+MA.n+'주 평균</em></div>'+dpl(d);
+  if(all)h+='<div class="mbr"><div class="t0">지점별 월평균 응답률</div>'+MA.bs.map(function(b,i){return '<div class="r" style="--bc:var('+BC[i%3]+')"><span class="n">'+dot(i)+esc(b.team)+'</span><span class="tr"><i style="width:'+Math.max(0,Math.min(100,b.rate))+'%"></i></span><span class="v"><b>'+Math.round(b.rate)+'</b>%</span></div>'}).join('')+'</div>';
+  return h+'</section>'}
 function allView(C){
   var h=heroHtml(C);
   h+='<div class="sec">지점별</div>'+branchCompare(C);
