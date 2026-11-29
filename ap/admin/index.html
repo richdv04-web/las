@@ -998,7 +998,7 @@ function makeNoticeV(v,bi){
           c.fillStyle=line;c.fillRect(PL,y-12,W-PL*2,1.5);
           var gk=glab(gstart(CY)),pm=gk.m-1,py=gk.y;if(pm<1){pm=12;py--}
           var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),pr=pws.length?wmean(pws,bi):null;
-          y+=54;var m0=y;tx(c,MB.label+'월 월평균',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
+          y+=54;var m0=y;tx(c,MB.label+'월 전체',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
           tx(c,'월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'월평균 응답률',28,600),'left',1);
           numC(c,String(Math.round(mr)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
           var mx=W-PL-140,my=m0+170;gaugeDraw(c,134,mx,my,mr/100,col,T.dark,56);
@@ -1025,17 +1025,19 @@ function makeNoticeV(v,bi){
         var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),PR=null;
         if(pws.length){PR=[0,1,2].map(function(i){return{rate:wmean(pws,i),b:1}})}
         var PT=PR?{rate:wmean(pws,null),b:1}:null;
-        y+=54;var m0=y;tx(c,MA.label+'월 월평균',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
-        tx(c,'월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'월평균 응답률',28,600),'left',1);
+        y+=54;var m0=y;tx(c,MA.label+'월 전체',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
+        tx(c,'전체 월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'전체 월평균 응답률',28,600),'left',1);
         numC(c,String(Math.round(MA.respP)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
         var mcx=W-PL-140,mcy=m0+170;gaugeDraw(c,134,mcx,mcy,MA.respP/100,pal.gold,T.dark,56);if(PT&&PT.b){var dm_=Math.round(MA.respP)-Math.round(PT.rate);tx(c,'전월 대비',mcx,mcy-22,22,500,T.faint,'center');dpill(c,T,mcx,mcy+28,dm_,true,pal,pal.gold,true)}else tx(c,MA.n+'주 평균',mcx,mcy+10,24,600,T.mut,'center');
-        var RH=124;y=m0+242+96;var h1=40+3*RH;card(P,y,IW,h1,ct,cb,[pal.gold,.84,.5,430]);
-        function tickBar(x,yy,w,hh,ratio,col){var n=64,g=4,tw=(w-g*(n-1))/n,k=Math.round(Math.min(ratio,1)*n);for(var q=0;q<n;q++){rr(c,x+q*(tw+g),yy,tw,hh,tw/2);if(q<k){var t=k>1?q/(k-1):1;c.fillStyle=hexA(col,.32+.68*t)}else c.fillStyle=T.dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.09)';c.fill()}}
-        MA.bs.forEach(function(b,i){var ry=y+22+i*RH,rt_=b.rate;if(i){c.fillStyle=line;c.fillRect(P+52,ry-8,IW-104,1.5)}c.beginPath();c.arc(P+52+8,ry+38,8,0,7);c.fillStyle=pal.b[i];c.fill();tx(c,b.team,P+52+28,ry+48,30,700,T.fg);
-          var ps=String(Math.round(rt_)),pxr=W-P-52-mw(c,'%',26,400)-4;tx(c,'%',W-P-52,ry+48,26,400,T.mut,'right');tx(c,ps,pxr,ry+48,44,500,T.fg,'right',-1);
-          if(PR&&PR[i].b){var dd=Math.round(rt_)-Math.round(PR[i].rate);dpill(c,T,pxr-mw(c,ps,44,500,-1)-22,ry+34,dd,false,pal,pal.b[i])}
-          tickBar(P+52,ry+68,IW-104,30,rt_/100,pal.b[i])});
-        y+=h1+PL}
+        y=m0+242+120;tx(c,'지점별 응답률',PL,y,28,600,LBC(c,PL,'지점별 응답률',28,600),'left',1);y+=52;
+        var gp2=MOOD?16:22,tw2=(IW-gp2*2)/3,th2=480;
+        MA.bs.forEach(function(b,i){var x=P+i*(tw2+gp2),col=pal.b[i],rt_=b.rate;card(x,y,tw2,th2,ct,cb,[col,.1,1.0,300]);
+          c.beginPath();c.arc(x+40,y+58,8,0,7);c.fillStyle=col;c.fill();tx(c,b.team,x+60,y+68,27,700,T.fg,'left',.5);
+          var rcx=x+tw2/2,rcy=y+238;gaugeDraw(c,104,rcx,rcy,rt_/100,col,T.dark,44);
+          var ns=String(Math.round(rt_)),fs=ns.length>2?58:72,nw=mw(c,ns,fs,400,-2),pw=mw(c,'%',26,400),ny=rcy+fs*.34;tx(c,ns,rcx-(nw+pw+3)/2,ny,fs,400,T.fg,'left',-2);tx(c,'%',rcx-(nw+pw+3)/2+nw+3,ny,26,400,T.mut);
+          tx(c,MA.n+'주 평균',rcx,y+394,26,500,T.mut,'center');
+          if(PR&&PR[i].b){var dd=Math.round(rt_)-Math.round(PR[i].rate);dpill(c,T,rcx,y+440,dd,false,pal,col,true)}});
+        y+=th2+PL}
       return y}
     if(v===4){
       var bd4=T.dark?'rgba(255,255,255,.075)':'rgba(0,0,0,.075)',cf=T.dark?'rgba(255,255,255,.055)':'#FFFFFF';
@@ -1067,17 +1069,22 @@ function makeNoticeV(v,bi){
       tx(c,o.r+'%',P+36,ry+78+57,46,700,pal.on,'left',-1)});
     y+=3*rh3+P-30;return y}
   var s0=document.createElement('canvas');s0.width=W;s0.height=10;var H=Math.ceil(paint(s0.getContext('2d'),0));
-  var cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;var c=cv.getContext('2d');c.imageSmoothingQuality='high';c.scale(S,S);paint(c,H);return cv}
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))S=Math.min(S,Math.sqrt(14e6/(W*H)));
+  var cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);var c=cv.getContext('2d');c.imageSmoothingQuality='high';c.scale(S,S);paint(c,H);return cv}
 function makeNoticeA(){return makeNoticeV(1)}
 function fontsReady(cb){var done=false;function go(){if(!done){done=true;cb()}}setTimeout(go,2200);
   try{Promise.all(['800 60px Paperlogy','600 24px Paperlogy','400 24px Paperlogy','300 60px Manrope','400 24px Manrope','600 24px Manrope','700 24px Manrope','700 50px Inter','300 60px "Pretendard Variable"','500 24px "Pretendard Variable"','700 24px "Pretendard Variable"'].map(function(f){return document.fonts.load(f,'가0A')})).then(go,go)}catch(e){go()}}
 function repName(k){var C=calc(CY),tt=rtv()==='dark'?'다크':'라이트';if(k==='noticeA')return 'AP체크_공지용_응답률_A안_'+CY.replace(/-/g,'')+'_'+tt+'_'+today8()+'.png';if(k==='notice')return 'AP체크_공지용_응답률_'+CY.replace(/-/g,'')+'_'+tt+'_'+today8()+'.png';return 'AP체크_'+(k==='all'?'전체현황':C.bs[k].team+'_현황')+'_'+CY.replace(/-/g,'')+'_'+tt+'_'+today8()+'.png'}
 var RT=null;function rtv(){return RT||document.documentElement.getAttribute('data-theme')||'light'}
 function repBlob(k){return new Promise(function(res){fontsReady(function(){var el=document.documentElement,o=el.getAttribute('data-theme'),t=rtv(),cv;el.setAttribute('data-theme',t);try{cv=makeReport(k)}finally{el.setAttribute('data-theme',o)}cv.toBlob(res,'image/png')})})}
-function repCopy(k){var p=repBlob(k);
+function isMob(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
+function repCopy(k){var p=repBlob(k).then(function(b){if(!b)throw new Error('blob');return b});
   try{navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(function(){toast('이미지를 복사했어요')},function(){repPreview(p,k)})}catch(e){repPreview(p,k)}}
-function repSave(k){repBlob(k).then(function(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');setTimeout(function(){URL.revokeObjectURL(u)},5000)})}
-function repPreview(p,k){Promise.resolve(p).then(function(b){var im=$('rpi');if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);var u=URL.createObjectURL(b);im.dataset.u=u;im.src=u;$('rpd').onclick=function(){var a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove()};$('rpm').classList.add('on')})}
+function repSave(k){repBlob(k).then(function(b){if(!b){toast('이미지를 만들지 못했어요');return}
+  var f=null;try{f=new File([b],repName(k),{type:'image/png'})}catch(e){}
+  if(isMob()&&f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f]}).then(function(){toast('이미지를 저장했어요')},function(e){if(e&&e.name!=='AbortError')repPreview(Promise.resolve(b),k)});return}
+  var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');setTimeout(function(){URL.revokeObjectURL(u)},5000)})}
+function repPreview(p,k){Promise.resolve(p).catch(function(){toast('이미지를 만들지 못했어요');return null}).then(function(b){if(!b)return;var im=$('rpi');if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);var u=URL.createObjectURL(b);im.dataset.u=u;im.src=u;$('rpd').onclick=function(){var a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove()};$('rpm').classList.add('on')})}
 function RTS(){var t=rtv();return '<div class="rts" id="rts"><button data-t="light" aria-label="라이트" class="'+(t==='light'?'on':'')+'">'+ICO.sun+'</button><button data-t="dark" aria-label="다크" class="'+(t==='dark'?'on':'')+'">'+ICO.moon+'</button></div>'}
 function repBind(){$('rpx').onclick=function(){$('rpm').classList.remove('on')};$('rpm').addEventListener('click',function(e){if(e.target===$('rpm'))$('rpm').classList.remove('on')})}
 
