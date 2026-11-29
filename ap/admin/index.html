@@ -738,10 +738,11 @@ function calc(c){
     day.forEach(function(v,i){o.day[i]+=v});o.dayB.push(day);o.mRows=o.mRows.concat(mr);
   });
   o.respP=pc(o.resp,o.base);o.avg=o.base?o.plan/o.base:0;return o}
+function wmean(ws,i){var a=ws.map(function(z){var C=calc(z),q=i==null?C:C.bs[i];return q.base?q.resp/q.base*100:null}).filter(function(v){return v!=null});return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
 function monthAvg(c){var T=gstart(c),ws=gweeks(T).filter(function(z){return z<=c&&D.responses.some(function(r){return r.cycle===z})});
   var o={label:glab(T).m,n:ws.length,cs:ws,resp:0,base:0,plan:0,bs:[0,1,2].map(function(i){return{i:i,team:BR[i+1].team,resp:0,base:0,plan:0}})};
   ws.forEach(function(z){var C=calc(z);o.resp+=C.resp;o.base+=C.base;o.plan+=C.plan;C.bs.forEach(function(b,i){o.bs[i].resp+=b.resp;o.bs[i].base+=b.base;o.bs[i].plan+=b.plan})});
-  o.respP=o.base?o.resp/o.base*100:0;o.wk=o.n?o.plan/o.n:0;o.pc=o.base?o.plan/o.base:0;return o}
+  o.respP=wmean(ws,null);o.bs.forEach(function(b,i){b.rate=wmean(ws,i)});o.wk=o.n?o.plan/o.n:0;o.pc=o.base?o.plan/o.base:0;return o}
 function cycles(){var s={};D.responses.forEach(function(r){s[r.cycle]=1});if(D.cycle)s[D.cycle]=1;return Object.keys(s).sort().reverse()}
 var _id=0;
 
@@ -993,16 +994,15 @@ function makeNoticeV(v,bi){
         y=sh('예정 없음',nl.length);y+=names(nl,T.mut);
         y+=PL-22;
         var MB=C.ml?monthAvg(CY):null;
-        if(MB&&MB.n){var mb=MB.bs[bi],mr=mb.base?mb.resp/mb.base*100:0;
+        if(MB&&MB.n){var mr=MB.bs[bi].rate;
           c.fillStyle=line;c.fillRect(PL,y-12,W-PL*2,1.5);
           var gk=glab(gstart(CY)),pm=gk.m-1,py=gk.y;if(pm<1){pm=12;py--}
-          var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),pr=0,pb=0;
-          pws.forEach(function(z){var q=calc(z).bs[bi];pr+=q.resp;pb+=q.base});
+          var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),pr=pws.length?wmean(pws,bi):null;
           y+=54;var m0=y;tx(c,MB.label+'월 월평균',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
           tx(c,'월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'월평균 응답률',28,600),'left',1);
           numC(c,String(Math.round(mr)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
           var mx=W-PL-140,my=m0+170;gaugeDraw(c,134,mx,my,mr/100,col,T.dark,56);
-          if(pb){var dm2=Math.round(mr)-Math.round(pr/pb*100);tx(c,'전월 대비',mx,my-22,22,500,T.faint,'center');dpill(c,T,mx,my+28,dm2,true,pal,col,true)}else tx(c,MB.n+'주 평균',mx,my+10,24,600,T.mut,'center');
+          if(pr!=null){var dm2=Math.round(mr)-Math.round(pr);tx(c,'전월 대비',mx,my-22,22,500,T.faint,'center');dpill(c,T,mx,my+28,dm2,true,pal,col,true)}else tx(c,MB.n+'주 평균',mx,my+10,24,600,T.mut,'center');
           y=m0+242+112}
         return y}
       tx(c,'전체 응답률',PL,y0+34,28,600,LBC(c,PL,'전체 응답률',28,600),'left',1);
@@ -1023,17 +1023,17 @@ function makeNoticeV(v,bi){
       if(MA&&MA.n){
         c.fillStyle=line;c.fillRect(PL,y-12,W-PL*2,1.5);        var gk=glab(gstart(CY)),pm=gk.m-1,py=gk.y;if(pm<1){pm=12;py--}
         var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),PR=null;
-        if(pws.length){PR=[0,1,2].map(function(){return{r:0,b:0}});pws.forEach(function(z){calc(z).bs.forEach(function(b,i){PR[i].r+=b.resp;PR[i].b+=b.base})})}
-        var PT=PR?PR.reduce(function(q,z){return{r:q.r+z.r,b:q.b+z.b}},{r:0,b:0}):null;
+        if(pws.length){PR=[0,1,2].map(function(i){return{rate:wmean(pws,i),b:1}})}
+        var PT=PR?{rate:wmean(pws,null),b:1}:null;
         y+=54;var m0=y;tx(c,MA.label+'월 월평균',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
         tx(c,'월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'월평균 응답률',28,600),'left',1);
         numC(c,String(Math.round(MA.respP)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
-        var mcx=W-PL-140,mcy=m0+170;gaugeDraw(c,134,mcx,mcy,MA.respP/100,pal.gold,T.dark,56);if(PT&&PT.b){var dm_=Math.round(MA.respP)-Math.round(PT.r/PT.b*100);tx(c,'전월 대비',mcx,mcy-22,22,500,T.faint,'center');dpill(c,T,mcx,mcy+28,dm_,true,pal,pal.gold,true)}else tx(c,MA.n+'주 평균',mcx,mcy+10,24,600,T.mut,'center');
+        var mcx=W-PL-140,mcy=m0+170;gaugeDraw(c,134,mcx,mcy,MA.respP/100,pal.gold,T.dark,56);if(PT&&PT.b){var dm_=Math.round(MA.respP)-Math.round(PT.rate);tx(c,'전월 대비',mcx,mcy-22,22,500,T.faint,'center');dpill(c,T,mcx,mcy+28,dm_,true,pal,pal.gold,true)}else tx(c,MA.n+'주 평균',mcx,mcy+10,24,600,T.mut,'center');
         var RH=124;y=m0+242+96;var h1=40+3*RH;card(P,y,IW,h1,ct,cb,[pal.gold,.84,.5,430]);
         function tickBar(x,yy,w,hh,ratio,col){var n=64,g=4,tw=(w-g*(n-1))/n,k=Math.round(Math.min(ratio,1)*n);for(var q=0;q<n;q++){rr(c,x+q*(tw+g),yy,tw,hh,tw/2);if(q<k){var t=k>1?q/(k-1):1;c.fillStyle=hexA(col,.32+.68*t)}else c.fillStyle=T.dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.09)';c.fill()}}
-        MA.bs.forEach(function(b,i){var ry=y+22+i*RH,rt_=b.base?b.resp/b.base*100:0;if(i){c.fillStyle=line;c.fillRect(P+52,ry-8,IW-104,1.5)}c.beginPath();c.arc(P+52+8,ry+38,8,0,7);c.fillStyle=pal.b[i];c.fill();tx(c,b.team,P+52+28,ry+48,30,700,T.fg);
+        MA.bs.forEach(function(b,i){var ry=y+22+i*RH,rt_=b.rate;if(i){c.fillStyle=line;c.fillRect(P+52,ry-8,IW-104,1.5)}c.beginPath();c.arc(P+52+8,ry+38,8,0,7);c.fillStyle=pal.b[i];c.fill();tx(c,b.team,P+52+28,ry+48,30,700,T.fg);
           var ps=String(Math.round(rt_)),pxr=W-P-52-mw(c,'%',26,400)-4;tx(c,'%',W-P-52,ry+48,26,400,T.mut,'right');tx(c,ps,pxr,ry+48,44,500,T.fg,'right',-1);
-          if(PR&&PR[i].b){var dd=Math.round(rt_)-Math.round(PR[i].r/PR[i].b*100);dpill(c,T,pxr-mw(c,ps,44,500,-1)-22,ry+34,dd,false,pal,pal.b[i])}
+          if(PR&&PR[i].b){var dd=Math.round(rt_)-Math.round(PR[i].rate);dpill(c,T,pxr-mw(c,ps,44,500,-1)-22,ry+34,dd,false,pal,pal.b[i])}
           tickBar(P+52,ry+68,IW-104,30,rt_/100,pal.b[i])});
         y+=h1+PL}
       return y}
