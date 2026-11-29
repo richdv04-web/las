@@ -575,7 +575,7 @@ body:before,body:after{display:none}
 .hdr{display:block;margin:22px 0 4px}
 .hnow{text-align:right;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .ttl{margin:14px 0 0;font-family:Paperlogy,'Manrope','Pretendard Variable',Pretendard,sans-serif;font-size:clamp(24px,7.4vw,52px);font-weight:600;letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
-.jmw{margin-top:14px}.jmp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);background:transparent;color:var(--fg);font:600 13px inherit;font-family:inherit;padding:9px 16px;border-radius:99px;cursor:pointer}.jmp i{font-style:normal;color:var(--mut)}
+.pbd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.jmw{margin-top:14px}.jmp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);background:transparent;color:var(--fg);font:600 13px inherit;font-family:inherit;padding:9px 16px;border-radius:99px;cursor:pointer}.jmp i{font-style:normal;color:var(--mut)}
 .hwk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
 .wkt{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
 .wkt b{font-size:17px;font-weight:700;letter-spacing:-.02em}
@@ -1088,7 +1088,7 @@ function RTS(){var t=rtv();return '<div class="rts" id="rts"><button data-t="lig
 function repBind(){$('rpx').onclick=function(){$('rpm').classList.remove('on')};$('rpm').addEventListener('click',function(e){if(e.target===$('rpm'))$('rpm').classList.remove('on')})}
 
 
-var CK={pend:1,plan:0,none:1,ml:0};var D=null,CY=null,TAB='all',VW='person',LOADED=false,KEY='',ROLE='';
+var CK={pend:1,plan:0,none:1,ml:0,post:1};var D=null,CY=null,TAB='all',VW='person',LOADED=false,KEY='',ROLE='';
 function say(h){$('root').innerHTML=h}
 function boot(){
   $('bref').innerHTML=ICO.ref+'<span class="t">새로고침</span>';navInit();$('sbt').innerHTML=ICO.pn;initSide();$('smx').innerHTML=ICO.x;$('smx').onclick=function(){$('sm').classList.remove('on')};$('blink').innerHTML=ICO.link+'<span class="t">설문 링크</span>';$('bcp').innerHTML=ICO.cp+'<span class="t">이미지 복사</span>';$('bsv').innerHTML=ICO.dl+'<span class="t">저장</span>';bindTheme();repBind();
@@ -1096,7 +1096,7 @@ function boot(){
   gateBind();start();document.addEventListener('visibilitychange',function(){if(!document.hidden&&LOADED)load(true)});
   setInterval(function(){if(!document.hidden&&!document.querySelector('.mo.on')&&LOADED)load(true)},60000)}
 function load(silent){if(!KEY)return Promise.resolve();
-  return api('apiDashboard',KEY).then(function(d){D=d;ROLE=d.role||ROLE;navShow();showSide();LOADED=true;var cs=cycles();if(!CY||cs.indexOf(CY)<0){var hv=cs.filter(function(c){return D.responses.some(function(r){return r.cycle===c})});CY=hv[0]||D.cycle||cs[0]}render()},function(e){
+  return api('apiDashboard',KEY).then(function(d){D=d;splitPost(D);ROLE=d.role||ROLE;navShow();showSide();LOADED=true;var cs=cycles();if(!CY||cs.indexOf(CY)<0){var hv=cs.filter(function(c){return D.responses.some(function(r){return r.cycle===c})});CY=hv[0]||D.cycle||cs[0]}render()},function(e){
     if(/unauthorized/.test(errText(e))){var m0=TRYOPEN?'':'키가 맞지 않거나 변경됐어요';TRYOPEN=false;logout(m0);return}
     if(!silent)say('<div class="empty">불러오지 못했어요.<br>'+esc(errText(e))+'<br><br><button class="pl" onclick="load()">다시 시도</button></div>');else toast('새로고침에 실패했어요',true)})}
 
@@ -1299,9 +1299,14 @@ function allView(C){
   var h=heroHtml(C);
   h+='<div class="sec">지점별</div>'+branchCompare(C);
   if(C.me)h+=monthBlock(C,true);
-  h+=notes(C);return h}
+  h+=postGrp(C.c,0)+notes(C);return h}
 function notes(x){var h='',ea=x.extAll||x.ext||[];if(ROLE==='edit'&&ea.length)h+='<div class="gl grp ex"><div class="gh"><b>명단 외 응답</b><em>'+ea.length+'</em></div><div class="names">'+ea.map(function(r){return '<span class="nmp ex">'+esc(r.name)+(r.xs?' · 제외':'')+'</span>'}).join('')+'</div><div class="d2">명단 추가·제외는 사이드바 ‘팀 명단’에서만 할 수 있어요</div></div>';var ex=x.extra!=null?x.extra:x.ext.length;if(ex)h+='<div class="note"><b>●</b> 명단 외 응답 '+ex+'명을 명단·응답률에 포함했어요</div>';var xx=x.extraX!=null?x.extraX:(x.extX||[]).length;if(xx)h+='<div class="note" style="margin-top:8px"><b style="color:var(--mut)">●</b> 통계 제외 '+xx+'명 (설정에서 변경)</div>';
   var lt=x.late;if(lt)h+='<div class="note" style="margin-top:8px"><b style="color:var(--acT)">●</b> 마감 후 응답 '+lt+'명 포함 (집계 반영)</div>';return h}
+function cutOf(c){var t=new Date(c+'T09:00:00+09:00');t.setDate(t.getDate()+3);return t.getTime()}
+function splitPost(d){var rs=d.responses||[];d.post=[];d.responses=rs.filter(function(r){if(r.ts>cutOf(r.cycle)){d.post.push(r);return false}return true})}
+function postRows(c,b){var m={};(D.post||[]).filter(function(r){return r.cycle===c&&(!b||r.branch===b)}).forEach(function(r){var k=r.branch+'|'+r.name;if(!m[k]||r.ts>m[k].ts)m[k]=r});var had={};(D.responses||[]).forEach(function(r){if(r.cycle===c)had[r.branch+'|'+r.name]=1});return Object.keys(m).map(function(k){var r=m[k];r.upd=!!had[k];return r}).sort(function(a,z){return ko(a.name,z.name)})}
+function postGrp(c,b){var rs=postRows(c,b);if(!rs.length)return '';
+  return '<div class="gl grp g" data-ck="post" style="margin-top:14px"><div class="gh"><b>공지 후 응답</b><em>'+rs.length+'<small>명</small></em></div><div class="prs">'+rs.map(function(r){return '<div class="pr"><span class="pn">'+(b?'':'<span class="pbd" style="background:var(--b'+r.branch+')"></span>')+esc(r.name)+'<em class="lt">'+(r.upd?'수정':'공지 후')+'</em></span><span class="d7">'+DAYS.map(function(d,i){return '<i class="'+(r.days.indexOf(d)>-1?'on':'')+(i>4?' we':'')+'">'+d+'</i>'}).join('')+'</span></div>'}).join('')+'</div><div class="note" style="margin-top:8px">공지 시점(월 09:00) 이후 응답 · 통계에는 반영되지 않아요</div></div>'}
 function tags(r){return (r.extra?'<em class="ex">명단외</em>':'')+(r.late?'<em class="lt">마감후</em>':'')}
 function pill(r){var t=tags(r);return '<span class="nmp tg'+(r.extra?' ex':'')+'"><span class="nt">'+esc(r.name)+(t?'<span class="tgs">'+t+'</span>':'')+'</span></span>'}
 function brView(b,C){
@@ -1318,6 +1323,7 @@ function brView(b,C){
     h+='<div class="gl dvl">'+DAYS.map(function(d,i){var ns=b.all.filter(function(r){return r.days.indexOf(d)>-1}).sort(function(a,z){return ko(a.name,z.name)});
       return '<div class="dr'+(i>4?' we':'')+(ns.length?'':' z')+'"><div class="dd"><b>'+d+'</b><small>'+dm(add(CY,3+i))+'일</small></div><div class="dn">'+(ns.length?ns.map(function(r){return '<span class="dvc">'+esc(r.name)+tags(r)+'</span>'}).join(''):'<span class="dz">없음</span>')+'</div><div class="dcn">'+ns.length+'</div></div>'}).join('')+'</div>';
     var nl2=b.all.filter(function(r){return !r.days.length});h+='<div class="gl grp g nn" data-ck="none"><div class="gh"><b>예정 없음</b><em>'+nl2.length+'<small>명</small></em></div><div class="names">'+(nl2.length?nl2.map(pill).join(''):'<div class="none">없어요</div>')+'</div></div>'}
+  h+=postGrp(C.c,b.b);
   h+='<div class="legend2"><span><em class="lt">마감후</em>마감 후 응답</span><span><em class="ex">명단외</em>명단 외 응답</span></div>';
   if(C.me){h+=monthBlock(b,false);
     var rs=b.mRows.slice().sort(function(a,z){return (z.mip||0)-(a.mip||0)||ko(a.name,z.name)});
