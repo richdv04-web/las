@@ -993,11 +993,11 @@ function makeNoticeV(v,bi){
         y+=pl.length*78+30;hl();y+=34;
         y=sh('예정 없음',nl.length);y+=names(nl,T.mut);
         y+=PL-22;
-        var MB=C.ml?monthAvg(CY):null;
+        var MB=C.ml?FZ(function(){return monthAvg(CY)}):null;
         if(MB&&MB.n){var mr=MB.bs[bi].rate;
           c.fillStyle=line;c.fillRect(PL,y-12,W-PL*2,1.5);
           var gk=glab(gstart(CY)),pm=gk.m-1,py=gk.y;if(pm<1){pm=12;py--}
-          var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),pr=pws.length?wmean(pws,bi):null;
+          var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})}),pr=pws.length?FZ(function(){return wmean(pws,bi)}):null;
           y+=54;var m0=y;tx(c,MB.label+'월 전체',PL,m0+32,32,600,T.fg,'left',-.4);m0+=70;
           tx(c,'월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'월평균 응답률',28,600),'left',1);
           numC(c,String(Math.round(mr)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
@@ -1075,7 +1075,7 @@ function fontsReady(cb){var done=false;function go(){if(!done){done=true;cb()}}s
   try{Promise.all(['800 60px Paperlogy','600 24px Paperlogy','400 24px Paperlogy','300 60px Manrope','400 24px Manrope','600 24px Manrope','700 24px Manrope','700 50px Inter','300 60px "Pretendard Variable"','500 24px "Pretendard Variable"','700 24px "Pretendard Variable"'].map(function(f){return document.fonts.load(f,'가0A')})).then(go,go)}catch(e){go()}}
 function repName(k){var C=calc(CY),tt=rtv()==='dark'?'다크':'라이트';if(k==='noticeA')return 'AP체크_공지용_응답률_A안_'+CY.replace(/-/g,'')+'_'+tt+'_'+today8()+'.png';if(k==='notice')return 'AP체크_공지용_응답률_'+CY.replace(/-/g,'')+'_'+tt+'_'+today8()+'.png';return 'AP체크_'+(k==='all'?'전체현황':C.bs[k].team+'_현황')+'_'+CY.replace(/-/g,'')+'_'+tt+'_'+today8()+'.png'}
 var RT=null;function rtv(){return RT||document.documentElement.getAttribute('data-theme')||'light'}
-function repBlob(k){return new Promise(function(res){fontsReady(function(){var el=document.documentElement,o=el.getAttribute('data-theme'),t=rtv(),cv;el.setAttribute('data-theme',t);try{cv=makeReport(k)}finally{el.setAttribute('data-theme',o)}cv.toBlob(res,'image/png')})})}
+function repBlob(k){return new Promise(function(res){fontsReady(function(){var el=document.documentElement,o=el.getAttribute('data-theme'),t=rtv(),cv,live=typeof k==='number',fr=D.responses;el.setAttribute('data-theme',t);if(live){D.frozen=fr;D.responses=D.all||fr}try{cv=makeReport(k)}finally{el.setAttribute('data-theme',o);D.responses=fr;D.frozen=null}cv.toBlob(res,'image/png')})})}
 function isMob(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
 function repCopy(k){var p=repBlob(k).then(function(b){if(!b)throw new Error('blob');return b});
   try{navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(function(){toast('이미지를 복사했어요')},function(){repPreview(p,k)})}catch(e){repPreview(p,k)}}
@@ -1302,8 +1302,9 @@ function allView(C){
   h+=postGrp(C.c,0)+notes(C);return h}
 function notes(x){var h='',ea=x.extAll||x.ext||[];if(ROLE==='edit'&&ea.length)h+='<div class="gl grp ex"><div class="gh"><b>명단 외 응답</b><em>'+ea.length+'</em></div><div class="names">'+ea.map(function(r){return '<span class="nmp ex">'+esc(r.name)+(r.xs?' · 제외':'')+'</span>'}).join('')+'</div><div class="d2">명단 추가·제외는 사이드바 ‘팀 명단’에서만 할 수 있어요</div></div>';var ex=x.extra!=null?x.extra:x.ext.length;if(ex)h+='<div class="note"><b>●</b> 명단 외 응답 '+ex+'명을 명단·응답률에 포함했어요</div>';var xx=x.extraX!=null?x.extraX:(x.extX||[]).length;if(xx)h+='<div class="note" style="margin-top:8px"><b style="color:var(--mut)">●</b> 통계 제외 '+xx+'명 (설정에서 변경)</div>';
   var lt=x.late;if(lt)h+='<div class="note" style="margin-top:8px"><b style="color:var(--acT)">●</b> 마감 후 응답 '+lt+'명 포함 (집계 반영)</div>';return h}
+function FZ(fn){var o=D.responses;D.responses=D.frozen||o;try{return fn()}finally{D.responses=o}}
 function cutOf(c){var t=new Date(c+'T09:00:00+09:00');t.setDate(t.getDate()+3);return t.getTime()}
-function splitPost(d){var rs=d.responses||[];d.post=[];d.responses=rs.filter(function(r){if(r.ts>cutOf(r.cycle)){d.post.push(r);return false}return true})}
+function splitPost(d){var rs=d.responses||[];d.all=rs;d.post=[];d.responses=rs.filter(function(r){if(r.ts>cutOf(r.cycle)){d.post.push(r);return false}return true})}
 function postRows(c,b){var m={};(D.post||[]).filter(function(r){return r.cycle===c&&(!b||r.branch===b)}).forEach(function(r){var k=r.branch+'|'+r.name;if(!m[k]||r.ts>m[k].ts)m[k]=r});var had={};(D.responses||[]).forEach(function(r){if(r.cycle===c)had[r.branch+'|'+r.name]=1});return Object.keys(m).map(function(k){var r=m[k];r.upd=!!had[k];return r}).sort(function(a,z){return ko(a.name,z.name)})}
 function postGrp(c,b){var rs=postRows(c,b);if(!rs.length)return '';
   return '<div class="gl grp g" data-ck="post" style="margin-top:14px"><div class="gh"><b>공지 후 응답</b><em>'+rs.length+'<small>명</small></em></div><div class="prs">'+rs.map(function(r){return '<div class="pr"><span class="pn">'+(b?'':'<span class="pbd" style="background:var(--b'+r.branch+')"></span>')+esc(r.name)+'<em class="lt">'+(r.upd?'수정':'공지 후')+'</em></span><span class="d7">'+DAYS.map(function(d,i){return '<i class="'+(r.days.indexOf(d)>-1?'on':'')+(i>4?' we':'')+'">'+d+'</i>'}).join('')+'</span></div>'}).join('')+'</div><div class="note" style="margin-top:8px">공지 시점(월 09:00) 이후 응답 · 통계에는 반영되지 않아요</div></div>'}
