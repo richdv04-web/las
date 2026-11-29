@@ -941,9 +941,9 @@ function makeNoticeV(v,bi){
     c.save();c.translate(x,y);c.scale(sc,sc);c.strokeStyle=col;c.lineWidth=2.5;c.lineJoin='miter';c.miterLimit=2;c.lineCap='butt';L.forEach(function(g){c.save();c.translate(g[0],0);c.stroke(new Path2D(g[1]));c.restore()});c.restore();return 305*sc}
   function head(c,y){
     c.font='700 50px Inter,"Pretendard Variable",sans-serif';c.fillStyle=T.fg;c.textAlign='left';c.textBaseline='alphabetic';try{c.letterSpacing='0px'}catch(e){}var ix=PL;[['L A S',3],['AP Check Review',-0.5]].forEach(function(q,i){if(i){ix+=26}c.letterSpacing=q[1]+'px';c.fillText(q[0],ix,y+14+36);ix+=c.measureText(q[0]).width});try{c.letterSpacing='0px'}catch(e){}
-    if(HDRR&&!C.ml){tx(c,wlabel(CY),W-PL,y+14+30,32,600,T.fg,'right',-.4);tx(c,'AP '+rng2(CY),W-PL,y+14+30+40,22,400,T.mut,'right',0);return y+14+36+100}
+    if(HDRR&&!C.ml){tx(c,wlabel(CY),W-PL,y+14+30,32,600,T.fg,'right',-.4);tx(c,'AP '+rng2(CY),W-PL,y+14+30+40,22,400,T.mut,'right',0);tx(c,'공지일 '+md2(CY),W-PL,y+14+30+40+34,22,400,T.mut,'right',0);return y+14+36+124}
     var sb=y+14+14*2.4+100;tx(c,wlabel(CY),PL,sb,32,600,T.fg,'left',-.4);
-    tx(c,wsub(CY),PL,sb+46,22,400,T.mut,'left',0);return sb+46+96}
+    tx(c,'AP '+rng2(CY)+'  ·  공지일 '+md2(CY),PL,sb+46,22,400,T.mut,'left',0);return sb+46+96}
   function cnt(c,xr,y,a,b,sz){var t=' / '+b+'명',w=mw(c,t,sz,500);tx(c,t,xr,y,sz,500,T.mut,'right');tx(c,String(a),xr-w,y,sz,700,T.fg,'right')}
   function paint(c,H){
     if(H){c.fillStyle=MOOD&&!T.dark?'#F2F2F5':T.bg;c.fillRect(0,0,W,H)}
