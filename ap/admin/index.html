@@ -1030,14 +1030,13 @@ function makeNoticeV(v,bi){
         numC(c,String(Math.round(MA.respP)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
         var mcx=W-PL-140,mcy=m0+170;gaugeDraw(c,134,mcx,mcy,MA.respP/100,pal.gold,T.dark,56);if(PT&&PT.b){var dm_=Math.round(MA.respP)-Math.round(PT.rate);tx(c,'전월 대비',mcx,mcy-22,22,500,T.faint,'center');dpill(c,T,mcx,mcy+28,dm_,true,pal,pal.gold,true)}else tx(c,MA.n+'주 평균',mcx,mcy+10,24,600,T.mut,'center');
         y=m0+242+120;tx(c,'지점별 응답률',PL,y,28,600,LBC(c,PL,'지점별 응답률',28,600),'left',1);y+=52;
-        var gp2=MOOD?16:22,tw2=(IW-gp2*2)/3,th2=480;
-        MA.bs.forEach(function(b,i){var x=P+i*(tw2+gp2),col=pal.b[i],rt_=b.rate;card(x,y,tw2,th2,ct,cb,[col,.1,1.0,300]);
-          c.beginPath();c.arc(x+40,y+58,8,0,7);c.fillStyle=col;c.fill();tx(c,b.team,x+60,y+68,27,700,T.fg,'left',.5);
-          var rcx=x+tw2/2,rcy=y+238;gaugeDraw(c,104,rcx,rcy,rt_/100,col,T.dark,44);
-          var ns=String(Math.round(rt_)),fs=ns.length>2?58:72,nw=mw(c,ns,fs,400,-2),pw=mw(c,'%',26,400),ny=rcy+fs*.34;tx(c,ns,rcx-(nw+pw+3)/2,ny,fs,400,T.fg,'left',-2);tx(c,'%',rcx-(nw+pw+3)/2+nw+3,ny,26,400,T.mut);
-          tx(c,MA.n+'주 평균',rcx,y+394,26,500,T.mut,'center');
-          if(PR&&PR[i].b){var dd=Math.round(rt_)-Math.round(PR[i].rate);dpill(c,T,rcx,y+440,dd,false,pal,col,true)}});
-        y+=th2+PL}
+        var RH=124,h1=40+3*RH;card(P,y,IW,h1,ct,cb,[pal.gold,.84,.5,430]);
+        function tickBar(x,yy,w,hh,ratio,col){var n=64,g=4,tw=(w-g*(n-1))/n,k=Math.round(Math.min(ratio,1)*n);for(var q=0;q<n;q++){rr(c,x+q*(tw+g),yy,tw,hh,tw/2);if(q<k){var t=k>1?q/(k-1):1;c.fillStyle=hexA(col,.32+.68*t)}else c.fillStyle=T.dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.09)';c.fill()}}
+        MA.bs.forEach(function(b,i){var ry=y+22+i*RH,rt_=b.rate;if(i){c.fillStyle=line;c.fillRect(P+52,ry-8,IW-104,1.5)}c.beginPath();c.arc(P+52+8,ry+38,8,0,7);c.fillStyle=pal.b[i];c.fill();tx(c,b.team,P+52+28,ry+48,30,700,T.fg);
+          var ps=String(Math.round(rt_)),pxr=W-P-52-mw(c,'%',26,400)-4;tx(c,'%',W-P-52,ry+48,26,400,T.mut,'right');tx(c,ps,pxr,ry+48,44,500,T.fg,'right',-1);
+          if(PR&&PR[i].b){var dd=Math.round(rt_)-Math.round(PR[i].rate);dpill(c,T,pxr-mw(c,ps,44,500,-1)-22,ry+34,dd,false,pal,pal.b[i])}
+          tickBar(P+52,ry+68,IW-104,30,rt_/100,pal.b[i])});
+        y+=h1+PL}
       return y}
     if(v===4){
       var bd4=T.dark?'rgba(255,255,255,.075)':'rgba(0,0,0,.075)',cf=T.dark?'rgba(255,255,255,.055)':'#FFFFFF';
