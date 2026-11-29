@@ -915,7 +915,7 @@ function ring(c,cx,cy,R,lw,ratio,col,trk){c.lineCap='round';c.lineWidth=lw;c.str
 function semi(c,cx,cy,R,lw,ratio,col,trk){c.lineCap='round';c.lineWidth=lw;c.strokeStyle=trk;c.beginPath();c.arc(cx,cy,R,Math.PI,Math.PI*2);c.stroke();if(ratio>0){var g=c.createLinearGradient(cx-R,0,cx+R,0);g.addColorStop(0,hexA(col,.8));g.addColorStop(Math.min(ratio,1),col);g.addColorStop(1,col);c.strokeStyle=g;c.beginPath();c.arc(cx,cy,R,Math.PI,Math.PI+Math.PI*Math.min(ratio,1));c.stroke()}c.lineCap='butt'}
 function tickSemi(c,cx,cy,R,N,ratio,col,dark){var lenF=R*.25,lenU=R*.11,w=Math.max(3.4,R*.034),fl=Math.round(Math.min(ratio,1)*N);for(var k=0;k<N;k++){var a=Math.PI+(k+.5)/N*Math.PI,len=k<fl?lenF:lenU;c.save();c.translate(cx,cy);c.rotate(a);rr(c,R-lenF,-w/2,len,w,w/2);if(k<fl){var t=fl>1?k/(fl-1):1;c.fillStyle=hexA(col,.32+.68*t)}else c.fillStyle=dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.09)';c.fill();c.restore()}}
 function semiT(c,cx,cy,Ri,Ro,N,ratio,col,trk){var fl=Math.round(Math.min(ratio,1)*N),w=Math.PI*(Ri+Ro)/2/N*.7,len=Ro-Ri;for(var k=0;k<N;k++){var a=Math.PI+(k+.5)/N*Math.PI;c.save();c.translate(cx,cy);c.rotate(a);rr(c,Ri,-w/2,len,w,w/2);c.fillStyle=k<fl?hexA(col,.45+.55*(fl>1?k/(fl-1):1)):trk;c.fill();c.restore()}}
-var GAUGE='tick',MOOD=true,NOBOX=false,TGRAD=0;
+var HDRR=false;var GAUGE='tick',MOOD=true,NOBOX=false,TGRAD=0;
 function tickRing(c,cx,cy,R,N,ratio,col,dark){var lenF=R*.25,lenU=R*.11,w=2*Math.PI*(R-lenF/2)/N*.6,fl=Math.round(Math.min(ratio,1)*N);for(var k=0;k<N;k++){var a=-Math.PI/2+(k+.5)/N*Math.PI*2,len=k<fl?lenF:lenU;c.save();c.translate(cx,cy);c.rotate(a);rr(c,R-lenF,-w/2,len,w,w/2);if(k<fl){var t=fl>1?k/(fl-1):1;c.fillStyle=hexA(col,.32+.68*t)}else c.fillStyle=dark?'rgba(255,255,255,.2)':(MOOD?'rgba(0,0,0,.09)':'rgba(0,0,0,.17)');c.fill();c.restore()}}
 function waveC(c,cx,cy,R,ratio,col,dark){var r=Math.min(ratio,1);
   c.beginPath();c.arc(cx,cy,R+R*.13,0,Math.PI*2);c.lineWidth=2;c.strokeStyle=hexA(col,.22);c.stroke();
@@ -941,6 +941,7 @@ function makeNoticeV(v,bi){
     c.save();c.translate(x,y);c.scale(sc,sc);c.strokeStyle=col;c.lineWidth=2.5;c.lineJoin='miter';c.miterLimit=2;c.lineCap='butt';L.forEach(function(g){c.save();c.translate(g[0],0);c.stroke(new Path2D(g[1]));c.restore()});c.restore();return 305*sc}
   function head(c,y){
     c.font='700 50px Inter,"Pretendard Variable",sans-serif';c.fillStyle=T.fg;c.textAlign='left';c.textBaseline='alphabetic';try{c.letterSpacing='0px'}catch(e){}var ix=PL;[['L A S',3],['AP Check Review',-0.5]].forEach(function(q,i){if(i){ix+=26}c.letterSpacing=q[1]+'px';c.fillText(q[0],ix,y+14+36);ix+=c.measureText(q[0]).width});try{c.letterSpacing='0px'}catch(e){}
+    if(HDRR&&!C.ml){tx(c,wlabel(CY),W-PL,y+14+30,32,600,T.fg,'right',-.4);tx(c,'AP '+rng2(CY),W-PL,y+14+30+40,22,400,T.mut,'right',0);return y+14+36+100}
     var sb=y+14+14*2.4+100;tx(c,wlabel(CY),PL,sb,32,600,T.fg,'left',-.4);
     tx(c,wsub(CY),PL,sb+46,22,400,T.mut,'left',0);return sb+46+96}
   function cnt(c,xr,y,a,b,sz){var t=' / '+b+'명',w=mw(c,t,sz,500);tx(c,t,xr,y,sz,500,T.mut,'right');tx(c,String(a),xr-w,y,sz,700,T.fg,'right')}
@@ -1029,7 +1030,7 @@ function makeNoticeV(v,bi){
         tx(c,'전체 월평균 응답률',PL,m0+34,28,600,LBC(c,PL,'전체 월평균 응답률',28,600),'left',1);
         numC(c,String(Math.round(MA.respP)),PL-8,m0+242,196,T.fg,300,'%',T.mut);
         var mcx=W-PL-140,mcy=m0+170;gaugeDraw(c,134,mcx,mcy,MA.respP/100,pal.gold,T.dark,56);if(PT&&PT.b){var dm_=Math.round(MA.respP)-Math.round(PT.rate);tx(c,'전월 대비',mcx,mcy-22,22,500,T.faint,'center');dpill(c,T,mcx,mcy+28,dm_,true,pal,pal.gold,true)}else tx(c,MA.n+'주 평균',mcx,mcy+10,24,600,T.mut,'center');
-        y=m0+242+120;tx(c,'지점별 응답률',PL,y,28,600,LBC(c,PL,'지점별 응답률',28,600),'left',1);y+=52;
+        y=m0+242+120;tx(c,'지점별 월평균 응답률',PL,y,28,600,LBC(c,PL,'지점별 월평균 응답률',28,600),'left',1);y+=52;
         var RH=124,h1=40+3*RH;card(P,y,IW,h1,ct,cb,[pal.gold,.84,.5,430]);
         function tickBar(x,yy,w,hh,ratio,col){var n=64,g=4,tw=(w-g*(n-1))/n,k=Math.round(Math.min(ratio,1)*n);for(var q=0;q<n;q++){rr(c,x+q*(tw+g),yy,tw,hh,tw/2);if(q<k){var t=k>1?q/(k-1):1;c.fillStyle=hexA(col,.32+.68*t)}else c.fillStyle=T.dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.09)';c.fill()}}
         MA.bs.forEach(function(b,i){var ry=y+22+i*RH,rt_=b.rate;if(i){c.fillStyle=line;c.fillRect(P+52,ry-8,IW-104,1.5)}c.beginPath();c.arc(P+52+8,ry+38,8,0,7);c.fillStyle=pal.b[i];c.fill();tx(c,b.team,P+52+28,ry+48,30,700,T.fg);
