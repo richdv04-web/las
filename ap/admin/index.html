@@ -724,7 +724,7 @@ function calc(c){
   var R=rosterAt(c),me=isME(c),o={c:c,me:me,ml:gstart(c)!==gstart(add(c,7)),bs:[],base:0,resp:0,pendN:0,extra:0,late:0,plan:0,ppl:0,none:0,day:[0,0,0,0,0,0,0],dayB:[],mC:0,mM:0,mN:0,mRows:[]};
   [1,2,3].forEach(function(b,bi){
     var ros=R.filter(function(r){return r.b===b}).map(function(r){return r.n}),map={},rows=D.responses.filter(function(r){return r.cycle===c&&r.branch===b});
-    rows.forEach(function(r){map[r.name]=r});
+    rows.forEach(function(r){var q=map[r.name];if(!q||r.ts>=q.ts)map[r.name]=r});
     var pend=[],mem=[],extAll=[],ext=[],extX=[],st=D.settings||{};
     ros.forEach(function(n){if(map[n]){map[n].extra=false;mem.push(map[n])}else pend.push(n)});
     rows.forEach(function(r){if(ros.indexOf(r.name)<0){r.extra=true;extAll.push(r);if(st['xstat|'+c+'|'+r.name]==='Y'){r.xs=true;extX.push(r)}else{r.xs=false;ext.push(r)}}});
