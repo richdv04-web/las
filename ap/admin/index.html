@@ -575,6 +575,7 @@ body:before,body:after{display:none}
 .hdr{display:block;margin:22px 0 4px}
 .hnow{text-align:right;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .ttl{margin:14px 0 0;font-family:Paperlogy,'Manrope','Pretendard Variable',Pretendard,sans-serif;font-size:clamp(24px,7.4vw,52px);font-weight:600;letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
+.jmw{margin-top:14px}.jmp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);background:transparent;color:var(--fg);font:600 13px inherit;font-family:inherit;padding:9px 16px;border-radius:99px;cursor:pointer}.jmp i{font-style:normal;color:var(--mut)}
 .hwk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
 .wkt{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
 .wkt b{font-size:17px;font-weight:700;letter-spacing:-.02em}
@@ -682,6 +683,10 @@ function dm(s){var d=pd(s);return d.getDate()}
 function rng(c){return md(add(c,3))+' – '+md(add(c,9))}
 function ms(s){var d=pd(s);return (d.getMonth()+1)+'/'+d.getDate()}
 function rs(c){return ms(add(c,3))+'~'+ms(add(c,9))}
+function jump(c,cs){var n=add(c,7),p=add(c,-7),h='';
+  if(cs.indexOf(n)>-1&&isME(n)&&gstart(c)!==gstart(n))h='<button class="jmp" data-j="'+n+'">'+nextMon(n)+'월 예상 보기 <i>→</i></button>';
+  else if(isME(c)&&cs.indexOf(p)>-1&&gstart(p)!==gstart(c))h='<button class="jmp" data-j="'+p+'">'+glab(gstart(p)).m+'월 월평균 보기 <i>→</i></button>';
+  return h?'<div class="jmw">'+h+'</div>':''}
 function wsub(c){return 'AP '+rng2(c)+'  ·  마감 '+md2(c)}
 function rng2(c){return md2(add(c,3))+' – '+md2(add(c,9))}
 function isME_(x){var v=(window.D&&D.settings||{})['monthend|'+x];return v==='Y'?true:v==='N'?false:isLastFri(x)}
@@ -1199,6 +1204,7 @@ function renderPage(v){
   say('<div class="pg"><div class="pgh"><div class="eyb">'+m.e+'</div><h1>'+m.t+'</h1>'+(m.d?'<p>'+m.d+'</p>':'')+'</div><div class="pgc" id="smb">'+h+'</div></div>');
   [].forEach.call(document.querySelectorAll('.wpk'),function(b){wpkDraw(b.id.slice(4))});
   if($('smo'))$('smo').onclick=function(){logout('')};
+  [].forEach.call(document.querySelectorAll('.jmp'),function(b){b.onclick=function(){CY=b.dataset.j;render();window.scrollTo(0,0)}});
   if($('pgw'))$('pgw').onchange=function(){CY=$('pgw').value;render()};
   if(v==='roster'){
     $('smt').value=smFill($('smw').value);smDraw();smUpdate();
@@ -1211,7 +1217,7 @@ function renderPage(v){
 function dot(i){return '<i class="td" style="background:var(--b'+(i%3+1)+')"></i>'}
 function renderDash(){
   var C=calc(CY),cs=cycles(),late=D.now>new Date(CY+'T17:00:00+09:00').getTime(),cur=CY===D.cycle;
-  var h='<div class="hdr"><div class="hnow" id="tmt"></div><h1 class="ttl">LAS AP Check</h1><div class="hwk"><div class="wkt"><b>'+esc(wlabel(CY))+'</b><span>·</span><span>'+esc(wsub(CY))+'</span></div><button class="pl wp" id="wpick">주차 선택'+ICO.chd+'</button></div><div class="hdl" id="hdl"></div></div>';
+  var h='<div class="hdr"><div class="hnow" id="tmt"></div><h1 class="ttl">LAS AP Check</h1><div class="hwk"><div class="wkt"><b>'+esc(wlabel(CY))+'</b><span>·</span><span>'+esc(wsub(CY))+'</span></div><button class="pl wp" id="wpick">주차 선택'+ICO.chd+'</button></div>'+jump(CY,cs)+'<div class="hdl" id="hdl"></div></div>';
   h+='<div class="seg" id="tabs"><button data-t="all" class="'+(TAB==='all'?'on':'')+'">전체</button>'+C.bs.map(function(b,i){return '<button data-t="'+i+'" class="'+(String(i)===TAB?'on':'')+'">'+dot(i)+esc(b.team)+'</button>'}).join('')+'</div>';
   h+=TAB==='all'?'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>공지용 이미지 복사</b><span>전체 응답률'+(C.ml?' + 월별 통계':'')+' · 지점별 응답률 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="공지용 이미지 저장">'+ICO.dl+'</button></div>':'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>'+esc(C.bs[+TAB].team)+' 이미지 복사</b><span>이 지점 현황만 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="지점 이미지 저장">'+ICO.dl+'</button></div>';
   h+=TAB==='all'?allView(C):'<div class="brv" style="--bc:var(--b'+(+TAB%3+1)+')">'+brView(C.bs[+TAB],C)+'</div>';
