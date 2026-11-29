@@ -662,7 +662,7 @@ body{transition:padding-left .3s cubic-bezier(.32,.72,0,1)}
 .pgw{display:block;padding:18px 0 4px}.pgw>span{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
 .wpk{margin-bottom:10px}.wpt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}.wpt .wq{height:46px;margin:0}.wpt .mn{margin:0}.wpl{display:grid;grid-template-columns:1fr;gap:8px}.wpl .wi.nop{width:100%}
 @media(max-width:560px){.wpt{grid-template-columns:1fr}}
-.dl2{margin-top:8px;font-size:12px;font-weight:700;color:var(--mut)}.dl2.up{color:var(--acT)}.dl2.dn{color:var(--ex)}
+.dl2{margin-top:8px;font-size:12px;font-weight:700;color:var(--mut)}.dl2.up{color:var(--acT)}.dl2.dwn{color:var(--ex)}
 .mx .mbr{padding:20px 0 24px}.mx .mbr .t0{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:6px}
 .mx .mbr .r{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:12px;align-items:center;padding:12px 0}
 .mx .mbr .n{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;white-space:nowrap}
@@ -1309,7 +1309,7 @@ function monthBlock(x,all){
   if(all)h+='<div class="xlr"><span>엑셀 복사</span>'+x.bs.map(function(b){return '<button class="cpb" data-xl="'+xlTxt(b.mRows)+'">'+esc(b.team)+'</button>'}).join('')+'</div>';
   h+='<div class="ft" style="padding-top:'+(all?'4':'18')+'px">예상 계약 없음 <b>'+x.mN+'명</b></div></div>';return h}
 function monthPrev(i){var gk=glab(gstart(CY)),pm=gk.m-1,py=gk.y;if(pm<1){pm=12;py--}var pws=gweeks(py+'-'+pad(pm)).filter(function(z){return D.responses.some(function(r){return r.cycle===z})});return pws.length?wmean(pws,i):null}
-function dpl(d){return d==null?'':'<div class="dl2'+(d>0?' up':d<0?' dn':'')+'">전월 대비 '+(d>0?'+':'')+d+'%p</div>'}
+function dpl(d){return d==null?'':'<div class="dl2'+(d>0?' up':d<0?' dwn':'')+'">전월 대비 '+(d>0?'+':'')+d+'%p</div>'}
 function monthAvgBlock(C,all,bi){if(!C.ml)return '';var MA=monthAvg(CY);if(!MA||!MA.n)return '';
   var bb=all?null:MA.bs[bi],rate=all?MA.respP:bb.rate,pv=monthPrev(all?null:bi),d=pv==null?null:Math.round(rate)-Math.round(pv),col=all?'var(--fg)':'var(--bc)';
   var h='<div class="sec">'+MA.label+'월 전체</div><section class="nh mav"><div class="nh-g">'+arc(rate,col)+'<div class="nh-c"><div class="nh-n">'+Math.round(rate)+'<small>%</small></div></div></div><div class="nh-cap">'+(all?'전체 ':'')+'월평균 응답률<em>'+MA.n+'주 평균</em></div>'+dpl(d);
