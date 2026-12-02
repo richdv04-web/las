@@ -697,10 +697,12 @@ body{transition:padding-left .3s cubic-bezier(.32,.72,0,1)}
 .mid{margin:0 0 6px;padding:20px 0 6px;border-top:1px solid var(--ln)}
 .mid .mh b{display:block;font-size:16px;font-weight:700;letter-spacing:-.03em}.mid .mh span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
 .mid .mb{display:flex;gap:8px;margin-top:14px}.mid .mb button:not(.ib){flex:1;height:52px;border-radius:99px;background:var(--pill);color:var(--onpill);font-size:14px;font-weight:700}.mid .mb button:not(.ib)+button:not(.ib){background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--ln2)}
+.mid2{margin-top:6px;padding-bottom:0}.mid2+.nt{border-top:0;padding-top:12px}
+.mid .mb button:not(.ib){background:var(--pill)!important;color:var(--onpill)!important;box-shadow:none!important}
 </style></head><body><aside class="side" id="side"><div class="sgh"><span class="wm">L.A.S<i></i></span></div><div class="sg">메뉴</div><button class="pl nv act" id="nvd" data-v="dash"></button><button class="pl nv" id="nvr" data-v="roster" style="display:none"></button><button class="pl nv" id="nvp" data-v="resp" style="display:none"></button><button class="pl nv" id="nvk" data-v="key" style="display:none"></button><div class="sg">공유</div><button class="pl" id="blink" aria-label="설문 링크"></button><button class="pl pri" id="bcp" aria-label="이미지 복사"></button><button class="pl" id="bsv" aria-label="저장"></button><div class="sg">도구</div><button class="pl" id="bref" aria-label="새로고침"></button></aside><div class="scrim" id="scrim"></div><header class="top"><div class="in"><button class="ib" id="sbt" aria-label="사이드바" style="display:none"></button><button class="ib" id="thm"></button><span class="sp"></span><span class="wm">L.A.S<i></i></span></div></header>
 <main class="wrap" id="root"><div class="sk"></div><div class="sk" style="width:60%"></div><div class="sk" style="height:160px;border-radius:20px"></div></main>
 <div class="mo" id="wm"><div class="sh"><div class="hd2"><h3 style="margin:0">주차 선택</h3><button class="xb" id="wx" aria-label="닫기"></button></div><div class="sub">AP 기간(월~일) 기준 · 오른쪽은 응답률</div><input class="fld" id="wq" placeholder="월 바로가기 (예: 202612)" inputmode="numeric" autocomplete="off" maxlength="7" style="margin-bottom:10px"><div class="wl" id="wl"></div></div></div>
-<div class="mo" id="rpm"><div class="sh"><h3>이미지</h3><div class="sub">복사가 막혀 있으면 이미지를 길게 눌러 복사하거나 저장해 주세요.</div><img id="rpi" alt="" style="width:100%;display:block;border-radius:14px;border:1px solid var(--ln);min-height:120px"><div style="display:flex;gap:8px;margin-top:14px"><button class="pl" id="rpx" style="flex:1;justify-content:center;height:46px">닫기</button><button class="pl pri" id="rpd" style="flex:1;justify-content:center;height:46px">저장</button></div></div></div>
+<div class="mo" id="rpm"><div class="sh"><h3>이미지</h3><div class="sub">이미지를 길게 눌러 복사하거나 사진에 저장해 주세요.</div><img id="rpi" alt="" style="width:100%;display:block;border-radius:14px;border:1px solid var(--ln);min-height:120px"><div style="display:flex;gap:8px;margin-top:14px"><button class="pl" id="rpx" style="flex:1;justify-content:center;height:46px">닫기</button><button class="pl pri" id="rpd" style="flex:1;justify-content:center;height:46px">저장</button></div></div></div>
 <div class="mo" id="sm"><div class="sh"><div class="hd2"><h3 style="margin:0">설정</h3><button class="xb" id="smx" aria-label="닫기"></button></div><div id="smb0"></div></div></div>
 <div class="gate" id="gate"><div class="gc"><div class="ey2">L. A. S · AP CHECK</div><h2>관리자</h2><input class="fld" id="gk" type="password" autocomplete="off" placeholder="키 입력" enterkeyhint="go"><div class="ge" id="ge"></div><button class="pl pri" id="gb">입장</button><div class="hint" id="gh"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -1107,7 +1109,7 @@ function makeNoticeV(v,bi){
       tx(c,o.r+'%',P+36,ry+78+57,46,700,pal.on,'left',-1)});
     y+=3*rh3+P-30;return y}
   var s0=document.createElement('canvas');s0.width=W;s0.height=10;var H=Math.ceil(paint(s0.getContext('2d'),0));
-  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))S=Math.min(S,Math.sqrt(14e6/(W*H)));
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))S=Math.min(S,Math.sqrt(8e6/(W*H)));
   var cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);var c=cv.getContext('2d');c.imageSmoothingQuality='high';c.scale(S,S);paint(c,H);return cv}
 
 function f1(a,b){if(!b)return null;var v=Math.round(a/b*1000)/10;return v>=100?'100':v.toFixed(1)}
@@ -1167,7 +1169,7 @@ function makeMid(){
       y+=hh+24});
     return y+PL-24}
   var s0=document.createElement('canvas');s0.width=W;s0.height=10;var H=Math.ceil(paint(s0.getContext('2d'),0));
-  if(isMob())S=Math.min(S,Math.sqrt(14e6/(W*H)));
+  if(isMob())S=Math.min(S,Math.sqrt(8e6/(W*H)));
   var cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);var c=cv.getContext('2d');c.imageSmoothingQuality='high';c.scale(S,S);paint(c,H);return cv}
 function midCopyText(){copy(midText()).then(function(){toast('공지 글을 복사했어요')})}
 
@@ -1183,6 +1185,7 @@ function repCopy(k){var p=repBlob(k).then(function(b){if(!b)throw new Error('blo
 function repSave(k){repBlob(k).then(function(b){if(!b){toast('이미지를 만들지 못했어요');return}
   var f=null;try{f=new File([b],repName(k),{type:'image/png'})}catch(e){}
   if(isMob()&&f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f]}).then(function(){toast('이미지를 저장했어요')},function(e){if(e&&e.name!=='AbortError')repPreview(Promise.resolve(b),k)});return}
+  if(isMob()){repPreview(Promise.resolve(b),k);return}
   var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');setTimeout(function(){URL.revokeObjectURL(u)},5000)})}
 function repPreview(p,k){Promise.resolve(p).catch(function(){toast('이미지를 만들지 못했어요');return null}).then(function(b){if(!b)return;var im=$('rpi');if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);var u=URL.createObjectURL(b);im.dataset.u=u;im.src=u;$('rpd').onclick=function(){var a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove()};$('rpm').classList.add('on')})}
 function RTS(){var t=rtv();return '<div class="rts" id="rts"><button data-t="light" aria-label="라이트" class="'+(t==='light'?'on':'')+'">'+ICO.sun+'</button><button data-t="dark" aria-label="다크" class="'+(t==='dark'?'on':'')+'">'+ICO.moon+'</button></div>'}
@@ -1326,7 +1329,8 @@ function renderDash(){
   var C=calc(CY),cs=cycles(),late=D.now>new Date(CY+'T17:00:00+09:00').getTime(),cur=CY===D.cycle;
   var h='<div class="hdr"><div class="hnow" id="tmt"></div><h1 class="ttl">LAS AP Check</h1><div class="hwk2"><button class="wn" id="wprev" aria-label="이전 주">'+ICO.chl+'</button><button class="wc" id="wpick"><b>'+esc(wlabel(CY))+ICO.chd+'</b><span>'+esc(wsub(CY))+'</span></button><button class="wn" id="wnext" aria-label="다음 주">'+ICO.chr+'</button></div>'+jump(CY,cs)+'<div class="hdl" id="hdl"></div></div>';
   h+='<div class="seg" id="tabs"><button data-t="all" class="'+(TAB==='all'?'on':'')+'">전체</button>'+C.bs.map(function(b,i){return '<button data-t="'+i+'" class="'+(String(i)===TAB?'on':'')+'">'+dot(i)+esc(b.team)+'</button>'}).join('')+'</div>';
-  h+=TAB==='all'?'<div class="mid"><div class="mh"><b>월요일 중간 리뷰</b><span>지금까지 들어온 응답 기준 · 지점별 AP 예정/미응답 포함</span></div><div class="mb"><button id="mdi">이미지 복사</button><button id="mdt">공지 글 복사</button><button id="mds" class="ib" aria-label="중간 리뷰 이미지 저장">'+ICO.dl+'</button></div></div>':'';
+  h+=TAB==='all'?'<div class="mid"><div class="mh"><b>월요일 · 주간 AP 중간 리뷰</b><span>지금까지 들어온 응답 기준 · 지점별 AP 예정/미응답 포함</span></div><div class="mb"><button id="mdi">이미지 복사</button><button id="mds" class="ib" aria-label="중간 리뷰 이미지 저장">'+ICO.dl+'</button></div></div>':'';
+  h+=TAB==='all'?'<div class="mid mid2"><div class="mh"><b>금요일 · 주간 AP 체크 공지</b><span>정식 리뷰용 · 전체/지점별 응답률 + 월별 통계</span></div></div>':'';
   h+=TAB==='all'?'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>공지용 이미지 복사</b><span>전체 응답률'+(C.ml?' + 월별 통계':'')+' · 지점별 응답률 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="공지용 이미지 저장">'+ICO.dl+'</button></div>':'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>'+esc(C.bs[+TAB].team)+' 이미지 복사</b><span>이 지점 현황만 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="지점 이미지 저장">'+ICO.dl+'</button></div>';
   h+=TAB==='all'?allView(C):'<div class="brv" style="--bc:var(--b'+(+TAB%3+1)+')">'+brView(C.bs[+TAB],C)+'</div>';
   say(h);
@@ -1341,7 +1345,7 @@ function renderDash(){
   [].forEach.call(document.querySelectorAll('[data-xl]'),function(b){b.onclick=function(){copy(decodeURIComponent(b.dataset.xl)).then(function(){toast('이름·금액을 복사했어요 · 엑셀 칸에 붙여넣기')})}});[].forEach.call(document.querySelectorAll('[data-add]'),function(b){b.onclick=function(){var p=b.dataset.add.split('|');addToRoster(p[0],+p[1])}});[].forEach.call(document.querySelectorAll('[data-drop]'),function(b){b.onclick=function(){if(b.dataset.armed){dropFromRoster(b.dataset.drop)}else{b.dataset.armed='1';b.classList.add('arm');b.textContent=b.dataset.drop+' · 제외?';setTimeout(function(){if(b.isConnected){b.dataset.armed='';b.classList.remove('arm');b.textContent=b.dataset.drop}},2600)}}});[].forEach.call(document.querySelectorAll('[data-cp]'),function(b){b.onclick=function(){copy(b.dataset.cp).then(function(){toast('미응답 명단을 복사했어요')})}});
   $('blink').onclick=function(){if(D)copy(location.href.replace(/admin\/?(index\.html)?([?#].*)?$/,'')).then(function(){toast('설문 링크를 복사했어요')});else toast('설문 링크는 배포 후 연결돼요')};
   Array.prototype.forEach.call(document.querySelectorAll('#rts button'),function(b){b.onclick=function(){RT=b.dataset.t;Array.prototype.forEach.call(document.querySelectorAll('#rts button'),function(x){x.classList.toggle('on',x===b)})}});
-  if($('mdi')){$('mdi').onclick=function(){repCopy('mid')};$('mdt').onclick=midCopyText;$('mds').onclick=function(){repSave('mid')}}
+  if($('mdi')){$('mdi').onclick=function(){repCopy('mid')};$('mds').onclick=function(){repSave('mid')}}
   $('bnt').onclick=function(){repCopy(TAB==='all'?'notice':+TAB)};$('bns').onclick=function(){repSave(TAB==='all'?'notice':+TAB)};
   $('bcp').onclick=function(){repCopy(TAB==='all'?'notice':+TAB)};$('bsv').onclick=function(){repSave(TAB==='all'?'notice':+TAB)}}
 var PM=null;
