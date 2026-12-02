@@ -1178,11 +1178,11 @@ function repName(k){var C=calc(CY),tt=rtv()==='dark'?'다크':'라이트';if(k==
 var RT=null;function rtv(){return RT||document.documentElement.getAttribute('data-theme')||'light'}
 function repBlob(k){return new Promise(function(res){fontsReady(function(){var el=document.documentElement,o=el.getAttribute('data-theme'),t=rtv(),cv,live=typeof k==='number',fr=D.responses;el.setAttribute('data-theme',t);if(live){D.frozen=fr;D.responses=D.all||fr}try{cv=makeReport(k)}finally{el.setAttribute('data-theme',o);D.responses=fr;D.frozen=null}cv.toBlob(res,'image/png')})})}
 function isMob(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
-function repCopy(k){var p=repBlob(k).then(function(b){if(!b)throw new Error('blob');return b});
+function repCopy(k){if(isMob()){repSave(k);return}var p=repBlob(k).then(function(b){if(!b)throw new Error('blob');return b});
   try{navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(function(){toast('이미지를 복사했어요')},function(){repPreview(p,k)})}catch(e){repPreview(p,k)}}
 function repSave(k){repBlob(k).then(function(b){if(!b){toast('이미지를 만들지 못했어요');return}
   var f=null;try{f=new File([b],repName(k),{type:'image/png'})}catch(e){}
-  if(isMob()&&f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f]}).then(function(){toast('이미지를 저장했어요')},function(e){if(e&&e.name!=='AbortError')repPreview(Promise.resolve(b),k)});return}
+  if(isMob()&&f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f]}).then(function(){toast('공유했어요')},function(e){if(e&&e.name!=='AbortError')repPreview(Promise.resolve(b),k)});return}
   if(isMob()){repPreview(Promise.resolve(b),k);return}
   var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');setTimeout(function(){URL.revokeObjectURL(u)},5000)})}
 function repPreview(p,k){Promise.resolve(p).catch(function(){toast('이미지를 만들지 못했어요');return null}).then(function(b){if(!b)return;var im=$('rpi');if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);var u=URL.createObjectURL(b);im.dataset.u=u;im.src=u;$('rpd').onclick=function(){var a=document.createElement('a');a.href=u;a.download=repName(k);document.body.appendChild(a);a.click();a.remove()};$('rpm').classList.add('on')})}
