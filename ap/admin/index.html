@@ -719,7 +719,7 @@ function dm(s){var d=pd(s);return d.getDate()}
 function rng(c){return md(add(c,3))+' – '+md(add(c,9))}
 function ms(s){var d=pd(s);return (d.getMonth()+1)+'/'+d.getDate()}
 function rs(c){return ms(add(c,3))+'~'+ms(add(c,9))}
-function jump(c,cs){var n=add(c,7),p=add(c,-7),h='';
+function jump(c,cs){return '';var n=add(c,7),p=add(c,-7),h='';
   if(cs.indexOf(n)>-1&&isME(n)&&gstart(c)!==gstart(n))h='<button class="jmp" data-j="'+n+'">'+nextMon(n)+'월 예상 보기 <i>→</i></button>';
   else if(isME(c)&&cs.indexOf(p)>-1&&gstart(p)!==gstart(c))h='<button class="jmp" data-j="'+p+'">'+glab(gstart(p)).m+'월 월평균 보기 <i>→</i></button>';
   return h?'<div class="jmw">'+h+'</div>':''}
