@@ -1195,8 +1195,9 @@ function say(h){$('root').innerHTML=h}
 function boot(){
   $('bref').innerHTML=ICO.ref+'<span class="t">새로고침</span>';navInit();$('sbt').innerHTML=ICO.pn;initSide();$('smx').innerHTML=ICO.x;$('smx').onclick=function(){$('sm').classList.remove('on')};$('blink').innerHTML=ICO.link+'<span class="t">설문 링크</span>';$('bcp').innerHTML=ICO.cp+'<span class="t">이미지 복사</span>';$('bsv').innerHTML=ICO.dl+'<span class="t">저장</span>';bindTheme();repBind();
   $('bref').onclick=function(){load()};$('wx').innerHTML=ICO.x;$('wx').onclick=function(){$('wm').classList.remove('on')};$('wm').addEventListener('click',function(e){if(e.target===$('wm'))$('wm').classList.remove('on')});
-  gateBind();start();document.addEventListener('visibilitychange',function(){if(!document.hidden&&LOADED)load(true)});
-  setInterval(function(){if(!document.hidden&&!document.querySelector('.mo.on')&&LOADED)load(true)},60000)}
+  gateBind();start();document.addEventListener('visibilitychange',function(){if(!document.hidden&&LOADED&&!editing())load(true)});
+  setInterval(function(){if(!document.hidden&&!document.querySelector('.mo.on')&&LOADED&&!editing())load(true)},60000)}
+function editing(){try{var t=$('smt'),w=$('smw'),a=$('sma');if(a&&a.value.trim())return true;if(t&&w&&t.value!==smFill(w.value))return true;var k=$('smkv');if(k&&k.value)return true}catch(e){}return false}
 function load(silent){if(!KEY)return Promise.resolve();
   return api('apiDashboard',KEY).then(function(d){D=d;splitPost(D);ROLE=d.role||ROLE;navShow();showSide();LOADED=true;var cs=cycles();if(!CY||cs.indexOf(CY)<0){var hv=cs.filter(function(c){return D.responses.some(function(r){return r.cycle===c})});CY=hv[0]||D.cycle||cs[0]}render()},function(e){
     if(/unauthorized/.test(errText(e))){var m0=TRYOPEN?'':'키가 맞지 않거나 변경됐어요';TRYOPEN=false;logout(m0);return}
