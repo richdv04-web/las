@@ -789,6 +789,7 @@ var ICO={
  moon:'<svg viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>',
  ref:'<svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 4v4.6h-4.6"/></svg>',
  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+ tx:'<svg viewBox="0 0 24 24"><path d="M20.5 11.5a7.5 7.5 0 0 1-10.9 6.7L4 20l1.7-4.9A7.5 7.5 0 1 1 20.5 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
  cp:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V7a3 3 0 0 1 3-3h8"/></svg>',
  dl:'<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>',
  chl:'<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
@@ -1112,6 +1113,8 @@ function makeNoticeV(v,bi){
 
 function f1(a,b){if(!b)return null;var v=Math.round(a/b*1000)/10;return v>=100?'100':v.toFixed(1)}
 function midStamp(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+'('+WKD[d.getDay()]+') '+pad(d.getHours())+':'+pad(d.getMinutes())+' 기준'}
+function friText(){var C=calc(CY),r=function(a,b){return b?Math.round(a/b*100)+'%':'-'};
+  return '[AP CHECK '+wlabel(add(CY,7))+' 신청 안내]\n\n- AP-report '+wlabel(CY)+' 리뷰\n** 총 응답율  '+r(C.resp,C.base)+'\n'+C.bs.map(function(b,i){return (i+1)+'지점   '+r(b.resp,b.base)}).join('\n')+'\n\n제출기한 : 금일 17:00까지\nhttps://richdv04-web.github.io/las/ap/\n\n※기한 엄수'}
 function midText(){var C=calc(CY),lab=wlabel(CY);
   return '[LAS] '+lab+' 중간 리뷰 ('+midStamp()+')\n- 평균 응답률 '+f1(C.resp,C.base)+'%\n'+C.bs.map(function(b){return b.team+' '+f1(b.resp,b.base)+'%'}).join('\n')}
 function makeMid(){
@@ -1329,7 +1332,7 @@ function renderDash(){
   var h='<div class="hdr"><div class="hnow" id="tmt"></div><h1 class="ttl">LAS AP Check</h1><div class="hwk2"><button class="wn" id="wprev" aria-label="이전 주">'+ICO.chl+'</button><button class="wc" id="wpick"><b>'+esc(wlabel(CY))+ICO.chd+'</b><span>'+esc(wsub(CY))+'</span></button><button class="wn" id="wnext" aria-label="다음 주">'+ICO.chr+'</button></div>'+jump(CY,cs)+'<div class="hdl" id="hdl"></div></div>';
   h+='<div class="seg" id="tabs"><button data-t="all" class="'+(TAB==='all'?'on':'')+'">전체</button>'+C.bs.map(function(b,i){return '<button data-t="'+i+'" class="'+(String(i)===TAB?'on':'')+'">'+dot(i)+esc(b.team)+'</button>'}).join('')+'</div>';
   h+=TAB==='all'?'<div class="mid"><div class="mh"><b>월요일 · 주간 AP 중간 리뷰</b><span>지금까지 들어온 응답 기준 · 지점별 AP 예정/미응답 포함</span></div><div class="nt"><button class="nb" id="mdi">'+ICO.mg+'<div><b>이미지 복사</b></div></button>'+RTS()+'<button class="ib" id="mds" aria-label="중간 리뷰 이미지 저장">'+ICO.dl+'</button></div></div>':'';
-  h+=TAB==='all'?'<div class="mid last"><div class="mh"><b>금요일 · 주간 AP 체크 공지</b><span>정식 리뷰용 · 전체/지점별 응답률'+(C.ml?' + 월별 통계':'')+'</span></div><div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="공지 이미지 저장">'+ICO.dl+'</button></div></div>':'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b><span>이 지점 현황만 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="지점 이미지 저장">'+ICO.dl+'</button></div>';
+  h+=TAB==='all'?'<div class="mid last"><div class="mh"><b>금요일 · 주간 AP 체크 공지</b><span>정식 리뷰용 · 전체/지점별 응답률'+(C.ml?' + 월별 통계':'')+'</span></div><div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b></div></button>'+RTS()+'<button class="ib" id="bnx" aria-label="공지문 복사" title="공지문 복사">'+ICO.tx+'</button></div></div>':'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b><span>이 지점 현황만 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="지점 이미지 저장">'+ICO.dl+'</button></div>';
   h+=TAB==='all'?allView(C):'<div class="brv" style="--bc:var(--b'+(+TAB%3+1)+')">'+brView(C.bs[+TAB],C)+'</div>';
   say(h);
   $('tmt').textContent=nowTxt(D.now)+' 기준';$('hdl').innerHTML=(cur?'<span class="mark ac">진행 중</span>':'')+(C.me?'<span class="mark">'+nextMon(CY)+'월 예상</span>':'');
@@ -1344,7 +1347,7 @@ function renderDash(){
   $('blink').onclick=function(){if(D)copy(location.href.replace(/admin\/?(index\.html)?([?#].*)?$/,'')).then(function(){toast('설문 링크를 복사했어요')});else toast('설문 링크는 배포 후 연결돼요')};
   Array.prototype.forEach.call(document.querySelectorAll('.rts button'),function(b){b.onclick=function(){RT=b.dataset.t;Array.prototype.forEach.call(document.querySelectorAll('.rts button'),function(x){x.classList.toggle('on',x.dataset.t===RT)})}});
   if($('mdi')){$('mdi').onclick=function(){repCopy('mid')};$('mds').onclick=function(){repSave('mid')}}
-  $('bnt').onclick=function(){repCopy(TAB==='all'?'notice':+TAB)};$('bns').onclick=function(){repSave(TAB==='all'?'notice':+TAB)};
+  $('bnt').onclick=function(){repCopy(TAB==='all'?'notice':+TAB)};if($('bns'))$('bns').onclick=function(){repSave(+TAB)};if($('bnx'))$('bnx').onclick=function(){copy(friText()).then(function(){toast('공지문을 복사했어요')})};
   $('bcp').onclick=function(){repCopy(TAB==='all'?'notice':+TAB)};$('bsv').onclick=function(){repSave(TAB==='all'?'notice':+TAB)}}
 var PM=null;
 
