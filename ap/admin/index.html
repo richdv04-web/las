@@ -1114,7 +1114,7 @@ function makeNoticeV(v,bi){
 function f1(a,b){if(!b)return null;var v=Math.round(a/b*1000)/10;return v>=100?'100':v.toFixed(1)}
 function midStamp(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+'('+WKD[d.getDay()]+') '+pad(d.getHours())+':'+pad(d.getMinutes())+' 기준'}
 function friText(){var C=calc(CY),r=function(a,b){return b?Math.round(a/b*100)+'%':'-'};
-  return '[AP CHECK '+wlabel(add(CY,7))+' 신청 안내]\n\n- AP-report '+wlabel(CY)+' 리뷰\n** 총 응답율  '+r(C.resp,C.base)+'\n'+C.bs.map(function(b,i){return (i+1)+'지점   '+r(b.resp,b.base)}).join('\n')+'\n\n제출기한 : 금일 17:00까지\nhttps://richdv04-web.github.io/las/ap/\n\n※기한 엄수'}
+  return '[AP CHECK '+wlabel(add(CY,7))+' 신청 안내]\n\n- AP-report '+wlabel(CY)+' 리뷰\n** 총 응답율  '+r(C.resp,C.base)+'\n'+C.bs.map(function(b,i){return (i+1)+'지점  '+r(b.resp,b.base)}).join('\n')+'\n\n제출기한 : 금일 17:00까지\nhttps://richdv04-web.github.io/las/ap/\n\n※기한 엄수'}
 function midText(){var C=calc(CY),lab=wlabel(CY);
   return '[LAS] '+lab+' 중간 리뷰 ('+midStamp()+')\n- 평균 응답률 '+f1(C.resp,C.base)+'%\n'+C.bs.map(function(b){return b.team+' '+f1(b.resp,b.base)+'%'}).join('\n')}
 function makeMid(){
