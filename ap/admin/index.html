@@ -1220,6 +1220,8 @@ function smParse(text){var rows=[],errs=[],seen={};text.split(/\r?\n/).forEach(f
   var nm=m[2].trim(),y=true;if(/\s*제외$/.test(nm)){y=false;nm=nm.replace(/\s*제외$/,'')}nm=nm.replace(/\s+/g,'');if(!nm){errs.push((i+1)+'번째 줄: 이름이 비어 있어요');return}
   if(seen[nm]){errs.push('이름이 겹쳐요: '+nm);return}seen[nm]=1;rows.push({b:+m[1],n:nm,y:y})});return{rows:rows,errs:errs}}
 function smFill(eff){return rosterAtJs(eff).map(function(r){return r.b+' '+r.n+(r.y?'':' 제외')}).join('\n')}
+function smSame(eff){var x=null;D.snaps.forEach(function(s){if(s.eff===eff)x=s});return x?x.rows:null}
+function smDiff(eff,rows){var old=smSame(eff);if(!old)return null;var o={},n={};old.forEach(function(r){o[r.n]=r});rows.forEach(function(r){n[r.n]=r});var add=[],rem=[],chg=[];rows.forEach(function(r){if(!o[r.n])add.push(r.n);else if(!!o[r.n].y!==!!r.y||o[r.n].b!==r.b)chg.push(r.n+(o[r.n].y&&!r.y?'(제외로)':!o[r.n].y&&r.y?'(대상으로)':'(지점)'))});old.forEach(function(r){if(!n[r.n])rem.push(r.n)});return{add:add,rem:rem,chg:chg}}
 function smList(a){return a.length>8?a.slice(0,8).join(', ')+' 외 '+(a.length-8)+'명':a.join(', ')}
 function smUpdate(){var eff=$('smw').value,pr=smParse($('smt').value),rows=pr.rows,h='',ok=!pr.errs.length&&rows.length>0;
   var tg=rows.filter(function(r){return r.y}),c=[0,0,0,0];tg.forEach(function(r){c[r.b]++});
@@ -1227,6 +1229,7 @@ function smUpdate(){var eff=$('smw').value,pr=smParse($('smt').value),rows=pr.ro
   var prev=rosterAtJs(eff,true).filter(function(r){return r.y}).map(function(r){return r.n}),now={};tg.forEach(function(r){now[r.n]=1});var pv={};prev.forEach(function(n){pv[n]=1});
   var add=tg.map(function(r){return r.n}).filter(function(n){return !pv[n]}),rem=prev.filter(function(n){return !now[n]});
   if(prev.length)h+='<br>이전 명단 대비 <b>추가 '+add.length+'</b>'+(add.length?' ('+esc(smList(add))+')':'')+' · <b>제외 '+rem.length+'</b>'+(rem.length?' ('+esc(smList(rem))+')':'');
+  var df=smDiff(eff,rows);if(df&&(df.add.length||df.rem.length||df.chg.length))h+='<br>이 주차에 이미 저장된 명단 대비 <b>추가 '+df.add.length+'</b>'+(df.add.length?' ('+esc(smList(df.add))+')':'')+' · <b>삭제 '+df.rem.length+'</b>'+(df.rem.length?' (<span class="er" style="display:inline">'+esc(smList(df.rem))+'</span>)':'')+' · <b>변경 '+df.chg.length+'</b>'+(df.chg.length?' ('+esc(smList(df.chg))+')':'');
   if(D.responses.some(function(r){return r.cycle>=eff}))h+='<br>이미 응답이 있는 주차가 포함돼 있어요. 저장하면 그 주차 응답률이 새 명단 기준으로 다시 계산돼요.';
   pr.errs.slice(0,5).forEach(function(e){h+='<span class="er">'+esc(e)+'</span>'});
   if(!rows.length&&!pr.errs.length)h+='<span class="er">명단이 비어 있어요</span>';
@@ -1321,7 +1324,7 @@ function renderPage(v){
   if(v==='roster'){
     $('smt').value=smFill($('smw').value);smDraw();smUpdate();
     $('smw').onchange=function(){$('smt').value=smFill($('smw').value);smDraw();smUpdate()};$('smt').oninput=function(){smDraw();smUpdate()};$('smab').onclick=smAdd;$('sma').oninput=smSug;$('sma').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();smAdd()}});
-    $('smsv').onclick=function(){var pr=smParse($('smt').value);if(pr.errs.length||!pr.rows.length)return;$('smsv').disabled=true;
+    $('smsv').onclick=function(){var pr=smParse($('smt').value);if(pr.errs.length||!pr.rows.length)return;var df=smDiff($('smw').value,pr.rows);if(df&&(df.rem.length||df.chg.length)&&!confirm('저장하면 기존 명단에서 바뀌어요.\n\n삭제 '+df.rem.length+'명'+(df.rem.length?': '+df.rem.join(', '):'')+'\n변경 '+df.chg.length+'명'+(df.chg.length?': '+df.chg.join(', '):'')+'\n추가 '+df.add.length+'명'+(df.add.length?': '+df.add.join(', '):'')+'\n\n계속 저장할까요?'))return;$('smsv').disabled=true;
       api('apiSaveRoster',KEY,$('smw').value,pr.rows).then(function(r){toast(r.count+'명 저장했어요');return load(true)},function(e){toast(errText(e),true);$('smsv').disabled=false})}}
   if(v==='resp'){xsBind();shBind()}
   if(v==='key'){$('smkb').onclick=function(){var v2=$('smkv').value.trim();if(v2&&!confirm('접근 키를 바꿀까요?'))return;if(!v2&&!confirm('키를 해제하면 링크를 아는 누구나 관리자 페이지를 열 수 있어요. 해제할까요?'))return;
