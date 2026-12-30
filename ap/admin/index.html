@@ -1535,6 +1535,8 @@ var css=document.createElement('style');css.textContent=`
 .rn .sts{display:flex;gap:20px;flex-wrap:wrap;margin:6px 0 2px}.rn .st{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;color:var(--mut)}.rn .st b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
 .rn .nmd{margin-top:2px}.rn .nmd>summary{list-style:none;display:inline-flex;align-items:center;gap:7px;padding:7px 0;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}.rn .nmd>summary::-webkit-details-marker{display:none}.rn .nmd>summary::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:transform .2s}.rn .nmd[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
 .mdl .why{margin-top:14px}.mdl .why .fld{width:100%;text-align:left;letter-spacing:0;font-size:14px;padding:10px 12px}.mdl .wc{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px}.mdl .wc button{border:0;background:transparent;padding:2px 0;font:inherit;font-size:12.5px;color:var(--mut)}
+.rn .hn{cursor:pointer}.rn .hn:hover{text-decoration:underline;text-underline-offset:3px}
+.rn .rsa{display:block;margin:6px 0 0 0;padding:0;border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--faint);text-align:left}.rn .rsa:hover{color:var(--fg)}
 .rn .rs{display:block;margin:4px 0 0 44px;font-size:12.5px;color:var(--mut);line-height:1.5}.rn .rs b{font-weight:600;color:var(--fg)}
 `;document.head.appendChild(css);
 var HO=false;var LOG=[{t:'12.22 10:41',x:'이도윤 · 제외 (TREASURE)',w:'12월 4주차부터'},{t:'12.18 09:16',x:'송지호 · 추가 (A-ONE)',w:'12월 4주차부터'}];
@@ -1569,9 +1571,11 @@ function addSheet(name){var sel=0,fin=name;
 function personSheet(n){var r=base().filter(function(x){return x.n===n})[0];if(!r){toast('이 주차 명단에 없는 이름이에요',true);return}
   var m=modal('<h3>'+esc(n)+'</h3>'+kv([['지점',esc(BR[r.b].team)],['상태',r.y?'응답 대상':'제외됨'],['적용',esc(wl(eff()))]])+'<div class="ls" style="margin-top:6px">'+
    '<button id="a1">'+(r.y?'응답 대상에서 제외':'응답 대상으로 복구')+'<i>기록은 남아요</i></button>'+
-   '<button id="a2">다른 지점으로 이동<i>›</i></button>'+
+   '<button id="a2">다른 지점으로 이동<i>›</i></button>'+'<button id="a4">사유 남기기<i>명단은 그대로</i></button>'+
    '<button id="a3" class="dg">명단에서 삭제</button></div><div class="ft"><button id="rnc">닫기</button></div>');
   m.querySelector('#rnc').onclick=closeM;
+  m.querySelector('#a4').onclick=function(){noteM(eff(),n)};
+  var pn=RL.filter(function(x){return x.who===n||(!x.who&&x.sum&&x.sum.indexOf(n)>-1)});if(pn.length){var bx=document.createElement('div');bx.className='nt';bx.style.marginTop='12px';bx.innerHTML=pn.slice(0,5).map(function(x){return '<div>'+md2(x.eff)+' · '+esc(x.why)+'</div>'}).join('');m.querySelector('.ft').before(bx)}
   m.querySelector('#a1').onclick=function(){var nr=base().map(function(x){return x.n===n?{b:x.b,n:x.n,y:!x.y}:x});
     confirmM(r.y?'응답 대상 제외':'응답 대상 복구',[['이름',esc(n)],['지점',esc(BR[r.b].team)],['적용',esc(wl(eff()))]],esc(n)+(r.y?' 님을 응답 대상에서 제외하시겠습니까?':' 님을 응답 대상으로 복구하시겠습니까?'),r.y?'명단에는 남아 있고, 미응답으로 집계되지 않아요.':'',r.y?'제외':'복구',nr,n+' · '+(r.y?'제외':'복구')+' ('+BR[r.b].team+')')};
   m.querySelector('#a2').onclick=function(){var to=0,
@@ -1584,13 +1588,25 @@ function personSheet(n){var r=base().filter(function(x){return x.n===n})[0];if(!
 var HV='w',HN={w:8,m:6,y:5},HF='all',HQ='';
 var TY=[['a','추가'],['r','복구'],['f','제외'],['m','이동'],['d','삭제']];
 function bd(b){return '<i class="bd" style="background:var(--b'+b+')"></i>'}
-function nx(t,x){return '<span class="nx">'+(t==='m'?esc(x.n)+' '+bd(x.from)+'<span style="color:var(--faint)">→</span>'+bd(x.to):bd(x.b)+esc(x.n))+'</span>'}
+function nx(t,x){return '<span class="nx hn" data-hn="'+esc(x.n)+'">'+(t==='m'?esc(x.n)+' '+bd(x.from)+'<span style="color:var(--faint)">→</span>'+bd(x.to):bd(x.b)+esc(x.n))+'</span>'}
 function histW(){var sn=D.snaps.slice().sort(function(a,b){return a.eff<b.eff?-1:1}),out=[];
   sn.forEach(function(x,i){var pv=i?sn[i-1].rows:null,cur=x.rows,o={a:[],f:[],r:[],m:[],d:[]},pm={},cm={};
     if(pv){pv.forEach(function(r){pm[r.n]=r});cur.forEach(function(r){cm[r.n]=r;var q=pm[r.n];if(!q)o.a.push({n:r.n,b:r.b});else{if(q.y&&!r.y)o.f.push({n:r.n,b:r.b});else if(!q.y&&r.y)o.r.push({n:r.n,b:r.b});if(q.b!==r.b)o.m.push({n:r.n,from:q.b,to:r.b})}});pv.forEach(function(r){if(!cm[r.n])o.d.push({n:r.n,b:r.b})})}
     out.push({e:x.eff,first:!pv,n:cur.filter(function(r){return r.y}).length,pn:pv?pv.filter(function(r){return r.y}).length:null,o:o})});
   return out.reverse()}
-function rsH(e){var l=RL.filter(function(x){return x.eff===e&&x.why});return l.length?l.map(function(x){return '<span class="rs"><b>'+esc(x.why)+'</b> · '+esc(x.t)+(x.sum?' · '+esc(x.sum):'')+'</span>'}).join(''):''}
+function nwk(eff){var r=null;D.snaps.forEach(function(x){if(x.eff<=eff&&(!r||x.eff>r))r=x.eff});return r||(D.snaps.length?D.snaps.map(function(x){return x.eff}).sort()[0]:eff)}
+function hasN(e){return RL.some(function(x){return x.why&&nwk(x.eff)===e})}
+function rsH(e){var l=RL.filter(function(x){return x.why&&nwk(x.eff)===e});return l.map(function(x){return '<span class="rs">'+(x.eff!==e?md2(x.eff)+' · ':'')+(x.who?'<b>'+esc(x.who)+'</b> · ':'')+esc(x.why)+' · '+esc(x.t)+(x.sum?' · '+esc(x.sum):'')+'</span>'}).join('')+'<button class="rsa" data-rs="'+e+'">+ 사유 추가</button>'}
+function histPerson(n,e){var ev=[];histW().slice().reverse().forEach(function(w){TY.forEach(function(t){w.o[t[0]].forEach(function(x){if(x.n===n)ev.push({e:w.e,t:t[1],m:t[0]==='m'?BR[x.from].team+' → '+BR[x.to].team:''})})})});
+  var cur=base().filter(function(r){return r.n===n})[0],nt=RL.filter(function(x){return x.why&&(x.who===n||(!x.who&&x.sum&&x.sum.indexOf(n)>-1))});
+  var lines=ev.map(function(x){return '<div>'+md2(x.e)+' · '+x.t+(x.m?' ('+x.m+')':'')+'</div>'}).join('')+nt.map(function(x){return '<div style="color:var(--fg)">'+md2(x.eff)+' · '+esc(x.why)+'</div>'}).join('');
+  var m=modal('<h3>'+esc(n)+'</h3>'+kv([['현재',cur?esc(BR[cur.b].team)+(cur.y?'':' · 제외됨'):'명단에 없음']])+'<div class="nt" style="margin-top:10px">'+(lines||'기록이 없어요')+'</div><div class="ls" style="margin-top:8px"><button id="h1">사유 남기기<i>명단은 그대로</i></button>'+(cur?'<button id="h2">명단에서 관리<i>›</i></button>':'')+'</div><div class="ft"><button id="rnc">닫기</button></div>');
+  m.querySelector('#rnc').onclick=closeM;m.querySelector('#h1').onclick=function(){noteM(e||eff(),n)};var h2=m.querySelector('#h2');if(h2)h2.onclick=function(){closeM();personSheet(n)}}
+function noteM(e,name){var m=modal('<h3>사유 남기기</h3>'+kv([['적용',esc(wl(e))]])+'<div class="why"><input class="fld" id="rnnm" maxlength="30" placeholder="이름 (선택)" autocomplete="off" value="'+esc(name||'')+'" style="margin-bottom:8px"><input class="fld" id="rnwhy" maxlength="100" placeholder="사유 (자유롭게 입력)" autocomplete="off"></div><div class="nt">명단은 바뀌지 않고 기록만 남아요.</div><div class="ft"><button id="rnc">취소</button><button class="ok" id="rno">저장</button></div>');
+  m.querySelector('#rnc').onclick=closeM;setTimeout(function(){var i=$('rnwhy');if(i)i.focus()},50);
+  m.querySelector('#rno').onclick=function(){var w=whyVal(),n=$('rnnm').value.replace(/[\s|]+/g,'');if(!w){toast('사유를 적어 주세요',true);return}
+    var ok=m.querySelector('.ok');ok.disabled=true;ok.textContent='저장 중…';
+    api('apiRosterNote',KEY,e,n,w).then(function(){closeM();toast('사유를 남겼어요');loadRL()},function(er){closeM();toast(errText(er),true)})}}
 function tyOk(k){return HF==='all'||HF===k}
 function evs(o){var h='',any=false;TY.forEach(function(t){if(!tyOk(t[0])||!o[t[0]].length)return;any=true;h+='<div class="ev"><b class="t'+t[0]+'">'+t[1]+'</b><span class="nms">'+o[t[0]].map(function(x){return nx(t[0],x)}).join('')+'</span></div>'});return {h:h,any:any}}
 function match(n,q){var c=smCho(q);return n.indexOf(q)>-1||smCho(n).indexOf(c)>-1}
@@ -1602,9 +1618,9 @@ function hbody(){var h='',n=HN[HV],q=HQ.trim().replace(/\s+/g,'');
   if(q){var map={},ord=[];histW().forEach(function(w){TY.forEach(function(t){if(!tyOk(t[0]))return;w.o[t[0]].forEach(function(x){if(!match(x.n,q))return;if(!map[x.n]){map[x.n]=[];ord.push(x.n)}map[x.n].push({w:w,t:t,x:x})})})});
     h=ord.length?ord.map(function(nm){return '<div class="wh"><div class="hd"><b>'+esc(nm)+'</b></div>'+map[nm].map(function(v){return '<div class="ev"><b class="t'+v.t[0]+'">'+v.t[1]+'</b><span class="nms"><span class="nx">'+(v.t[0]==='m'?bd(v.x.from)+'<span style="color:var(--faint)">→</span>'+bd(v.x.to):bd(v.x.b))+'</span><span style="color:var(--mut);font-size:12.5px">'+md2(v.w.e)+' 적용 · '+esc(wlabel(v.w.e))+'</span></span></div>'}).join('')+'</div>'}).join(''):'<div class="none" style="padding:14px 0">찾는 이름의 내역이 없어요</div>';
     return '<div class="tl">'+h+'</div>'}
-  if(HV==='w'){var ws=histW(),shown=0,py='',out='';for(var i=0;i<ws.length&&shown<n;i++){var w=ws[i],e=w.first?{h:'<div class="ev"><b class="tf" style="color:var(--mut)">최초</b><span class="nms">응답 대상 '+w.n+'명으로 시작</span></div>',any:HF==='all'}:evs(w.o);if(!e.any)continue;shown++;
+  if(HV==='w'){var ws=histW(),shown=0,py='',out='';for(var i=0;i<ws.length&&shown<n;i++){var w=ws[i],e=w.first?{h:'<div class="ev"><b class="tf" style="color:var(--mut)">최초</b><span class="nms">응답 대상 '+w.n+'명으로 시작</span></div>',any:HF==='all'}:evs(w.o);if(!e.any&&!hasN(w.e))continue;shown++;
       var y=gstart(w.e).slice(0,4);if(y!==py){out+='<div class="yr">'+y+'</div>';py=y}
-      out+='<div class="wh'+(shown===1?' now':'')+'"><div class="hd"><b>'+esc(wlabel(w.e))+'</b><span>'+md2(w.e)+' 적용</span><em>'+w.n+'명'+delta(w)+'</em></div>'+e.h+rsH(w.e)+'</div>'}
+      out+='<div class="wh'+(shown===1?' now':'')+'" data-e="'+w.e+'"><div class="hd"><b>'+esc(wlabel(w.e))+'</b><span>'+md2(w.e)+' 적용</span><em>'+w.n+'명'+delta(w)+'</em></div>'+e.h+rsH(w.e)+'</div>'}
     var rest=ws.length-shown;h='<div class="tl">'+(out||'<div class="none" style="padding:14px 0">해당하는 내역이 없어요</div>')+'</div>';if(shown>=n&&i<ws.length)h+='<button class="more" data-more="1">이전 내역 더 보기</button>'}
   else if(HV==='m'){var gs=grpH(function(e){return gstart(e)});h='<div class="tl">'+gs.slice(0,n).map(function(G,ix){var a=glab(G.k);return sumH(G,a.y+'년 '+a.m+'월','')}).join('')+'</div>';if(gs.length>n)h+='<button class="more" data-more="1">이전 달 더 보기</button>'}
   else{var gy=grpH(function(e){return gstart(e).slice(0,4)});h='<div class="tl">'+gy.slice(0,n).map(function(G){return sumH(G,G.k+'년','')}).join('')+'</div>'}
@@ -1614,7 +1630,7 @@ function renderHist(){var b=$('rnhb');if(!b)return;
    '<input class="fld hs" id="rnhq" placeholder="이름으로 찾기" autocomplete="off" value="'+esc(HQ)+'">'+
    '<div class="hf">'+[['all','전체'],['a','추가'],['r','복구'],['f','제외'],['m','이동'],['d','삭제']].map(function(x){return '<button data-f="'+x[0]+'" class="'+(HF===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
    '<div class="lg"><span>'+bd(1)+'TREASURE</span><span>'+bd(2)+'HEXAGON</span><span>'+bd(3)+'A-ONE</span></div><div id="rnhc"></div>';
-  function fill(){$('rnhc').innerHTML=hbody();[].forEach.call($('rnhc').querySelectorAll('[data-more]'),function(x){x.onclick=function(){HN[HV]+=HV==='w'?8:6;fill()}})}
+  function fill(){$('rnhc').innerHTML=hbody();[].forEach.call($('rnhc').querySelectorAll('[data-hn]'),function(x){x.onclick=function(){histPerson(x.dataset.hn,(x.closest('.wh')||{}).dataset?x.closest('.wh').dataset.e:'')}});[].forEach.call($('rnhc').querySelectorAll('[data-rs]'),function(x){x.onclick=function(){noteM(x.dataset.rs)}});[].forEach.call($('rnhc').querySelectorAll('[data-more]'),function(x){x.onclick=function(){HN[HV]+=HV==='w'?8:6;fill()}})}
   [].forEach.call(b.querySelectorAll('[data-v]'),function(x){x.onclick=function(){HV=x.dataset.v;[].forEach.call(b.querySelectorAll('[data-v]'),function(y){y.className=y===x?'on':''});fill()}});
   [].forEach.call(b.querySelectorAll('[data-f]'),function(x){x.onclick=function(){HF=x.dataset.f;[].forEach.call(b.querySelectorAll('[data-f]'),function(y){y.className=y===x?'on':''});fill()}});
   $('rnhq').oninput=function(){HQ=this.value;fill()};fill()}
