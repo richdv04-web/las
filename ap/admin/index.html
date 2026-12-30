@@ -697,7 +697,7 @@ body{transition:padding-left .3s cubic-bezier(.32,.72,0,1)}
 .mid{margin:0 0 6px;padding:20px 0 6px;border-top:1px solid var(--ln)}
 .mid .mh b{display:block;font-size:16px;font-weight:700;letter-spacing:-.03em}.mid .mh span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
 .mid .nt{border-bottom:0;padding:14px 0 18px}.mid.last{border-bottom:1px solid var(--ln);margin-bottom:0}
-</style></head><body><aside class="side" id="side"><div class="sgh"><span class="wm">L.A.S<i></i></span></div><div class="sg">메뉴</div><button class="pl nv act" id="nvd" data-v="dash"></button><button class="pl nv" id="nvr" data-v="roster" style="display:none"></button><button class="pl nv" id="nvp" data-v="resp" style="display:none"></button><button class="pl nv" id="nvk" data-v="key" style="display:none"></button><div class="sg">공유</div><button class="pl" id="blink" aria-label="설문 링크"></button><button class="pl pri" id="bcp" aria-label="이미지 복사"></button><button class="pl" id="bsv" aria-label="저장"></button><div class="sg">도구</div><button class="pl" id="bref" aria-label="새로고침"></button></aside><div class="scrim" id="scrim"></div><header class="top"><div class="in"><button class="ib" id="sbt" aria-label="사이드바" style="display:none"></button><button class="ib" id="thm"></button><span class="sp"></span><span class="wm">L.A.S<i></i></span></div></header>
+.od{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 2px 0;font-size:12.5px;color:var(--mut)}.od button{border:0;border-bottom:2px solid transparent;background:transparent;padding:4px 0;font:inherit;font-weight:600;color:var(--faint)}.od button.on{color:var(--fg);border-bottom-color:var(--fg)}.od small{flex-basis:100%;font-size:12px;color:var(--faint)}</style></head><body><aside class="side" id="side"><div class="sgh"><span class="wm">L.A.S<i></i></span></div><div class="sg">메뉴</div><button class="pl nv act" id="nvd" data-v="dash"></button><button class="pl nv" id="nvr" data-v="roster" style="display:none"></button><button class="pl nv" id="nvp" data-v="resp" style="display:none"></button><button class="pl nv" id="nvk" data-v="key" style="display:none"></button><div class="sg">공유</div><button class="pl" id="blink" aria-label="설문 링크"></button><button class="pl pri" id="bcp" aria-label="이미지 복사"></button><button class="pl" id="bsv" aria-label="저장"></button><div class="sg">도구</div><button class="pl" id="bref" aria-label="새로고침"></button></aside><div class="scrim" id="scrim"></div><header class="top"><div class="in"><button class="ib" id="sbt" aria-label="사이드바" style="display:none"></button><button class="ib" id="thm"></button><span class="sp"></span><span class="wm">L.A.S<i></i></span></div></header>
 <main class="wrap" id="root"><div class="sk"></div><div class="sk" style="width:60%"></div><div class="sk" style="height:160px;border-radius:20px"></div></main>
 <div class="mo" id="wm"><div class="sh"><div class="hd2"><h3 style="margin:0">주차 선택</h3><button class="xb" id="wx" aria-label="닫기"></button></div><div class="sub">AP 기간(월~일) 기준 · 오른쪽은 응답률</div><input class="fld" id="wq" placeholder="월 바로가기 (예: 202612)" inputmode="numeric" autocomplete="off" maxlength="7" style="margin-bottom:10px"><div class="wl" id="wl"></div></div></div>
 <div class="mo" id="rpm"><div class="sh"><h3>이미지</h3><div class="sub">이미지를 길게 눌러 복사하거나 사진에 저장해 주세요.</div><img id="rpi" alt="" style="width:100%;display:block;border-radius:14px;border:1px solid var(--ln);min-height:120px"><div style="display:flex;gap:8px;margin-top:14px"><button class="pl" id="rpx" style="flex:1;justify-content:center;height:46px">닫기</button><button class="pl pri" id="rpd" style="flex:1;justify-content:center;height:46px">저장</button></div></div></div>
@@ -719,11 +719,14 @@ function dm(s){var d=pd(s);return d.getDate()}
 function rng(c){return md(add(c,3))+' – '+md(add(c,9))}
 function ms(s){var d=pd(s);return (d.getMonth()+1)+'/'+d.getDate()}
 function rs(c){return ms(add(c,3))+'~'+ms(add(c,9))}
+function dlDay(c){var v=(window.D&&D.settings||{})['open|'+c];return(/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&v<c&&v>=add(c,-4))?v:c}
+function dlMs(c){return new Date(dlDay(c)+'T17:00:00+09:00').getTime()}
+function dlTag(c){return dlDay(c)!==c?'<em>'+WKD[pd(dlDay(c)).getDay()]+'요일 공지</em>':''}
 function jump(c,cs){return '';var n=add(c,7),p=add(c,-7),h='';
   if(cs.indexOf(n)>-1&&isME(n)&&gstart(c)!==gstart(n))h='<button class="jmp" data-j="'+n+'">'+nextMon(n)+'월 예상 보기 <i>→</i></button>';
   else if(isME(c)&&cs.indexOf(p)>-1&&gstart(p)!==gstart(c))h='<button class="jmp" data-j="'+p+'">'+glab(gstart(p)).m+'월 월평균 보기 <i>→</i></button>';
   return h?'<div class="jmw">'+h+'</div>':''}
-function wsub(c){return 'AP '+rng2(c)+'  ·  마감 '+md2(c)}
+function wsub(c){return 'AP '+rng2(c)+'  ·  마감 '+md2(dlDay(c))}
 function rng2(c){return md2(add(c,3))+' – '+md2(add(c,9))}
 function isME_(x){var v=(window.D&&D.settings||{})['monthend|'+x];return v==='Y'?true:v==='N'?false:isLastFri(x)}
 function thu(c){return pd(add(c,6))}
@@ -1113,6 +1116,11 @@ function makeNoticeV(v,bi){
 
 function f1(a,b){if(!b)return null;var v=Math.round(a/b*1000)/10;return v>=100?'100':v.toFixed(1)}
 function midStamp(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+'('+WKD[d.getDay()]+') '+pad(d.getHours())+':'+pad(d.getMinutes())+' 기준'}
+function odHTML(){if(!(CY===D.cycle&&ROLE==='edit'))return '';var nc=add(CY,7),cur=dlDay(nc),k=cur===nc?'금':WKD[pd(cur).getDay()];
+  return '<div class="od"><span>'+esc(wlabel(nc))+' 공지·마감일</span>'+['금','목','수'].map(function(w){return '<button type="button" data-od="'+w+'" class="'+(k===w?'on':'')+'">'+w+'</button>'}).join('')+'<small>'+(cur===nc?'기본: 금요일':md2(cur)+' 공지 · 신청페이지 마감도 이 날 17:00')+'</small></div>'}
+function odBind(){[].forEach.call(document.querySelectorAll('[data-od]'),function(b){b.onclick=function(){var nc=add(CY,7),w=b.dataset.od,v=w==='금'?'':add(nc,w==='목'?-1:-2),cur=dlDay(nc);if((v||nc)===cur)return;
+  var tx=wlabel(nc)+' 공지·마감일을 '+md2(v||nc)+'로 바꿀까요?\n\n신청페이지의 제출기한도 이 날 17:00으로 바뀌고, 이 날 0시부터 새 주차가 열려요.';if(!confirm(tx))return;
+  b.disabled=true;api('apiSetOpen',KEY,nc,v).then(function(){return load(true)}).then(function(){toast('공지·마감일을 바꿨어요')},function(e){toast(errText(e),true);b.disabled=false})}})}
 function friText(){var C=calc(CY),r=function(a,b){return b?Math.round(a/b*100)+'%':'-'};
   return '[AP CHECK '+wlabel(add(CY,7))+' 신청 안내]\n\n- AP-report '+wlabel(CY)+' 리뷰\n** 총 응답율  '+r(C.resp,C.base)+'\n'+C.bs.map(function(b,i){return (i+1)+'지점  '+r(b.resp,b.base)}).join('\n')+'\n\n제출기한 : 금일 17:00까지\nhttps://richdv04-web.github.io/las/ap/\n\n※기한 엄수'}
 function midText(){var C=calc(CY),lab=wlabel(CY);
@@ -1295,7 +1303,7 @@ function wpkDraw(id){var S=WPK[id],box=$('wpk_'+id);if(!S||!box)return;
   if(!S.pm||gl.indexOf(S.pm)<0)S.pm=gstart(S.sel)||gl[gl.length-1];
   var ix=gl.indexOf(S.pm),g=glab(S.pm),cs=gweeks(S.pm).filter(function(c){return S.list.indexOf(c)>-1}).reverse(),all=gweeks(S.pm);
   box.innerHTML='<div class="wpt"><input class="fld wq" placeholder="월 바로가기 (예: 202612)" inputmode="numeric" autocomplete="off" maxlength="7"><div class="mn"><button type="button" class="wpp" aria-label="이전 달"'+(ix<=0?' disabled':'')+'>‹</button><b>'+g.y+'년 '+g.m+'월</b><button type="button" class="wpn" aria-label="다음 달"'+(ix>=gl.length-1?' disabled':'')+'>›</button></div></div>'+
-    '<div class="wpl">'+cs.map(function(c){return '<button type="button" class="wi nop'+(c===S.sel?' on':'')+'" data-c="'+c+'"><b>'+(all.indexOf(c)+1)+'주차'+(c===D.cycle?'<em>진행 중</em>':'')+(isME(c)?'<em>'+nextMon(c)+'월 예상</em>':'')+(S.have[c]?'<em>저장됨</em>':'')+'</b><span class="r">AP '+esc(rs(c))+' · 마감 '+esc(ms(c))+'</span></button>'}).join('')+'</div>';
+    '<div class="wpl">'+cs.map(function(c){return '<button type="button" class="wi nop'+(c===S.sel?' on':'')+'" data-c="'+c+'"><b>'+(all.indexOf(c)+1)+'주차'+(c===D.cycle?'<em>진행 중</em>':'')+(isME(c)?'<em>'+nextMon(c)+'월 예상</em>':'')+(S.have[c]?'<em>저장됨</em>':'')+dlTag(c)+'</b><span class="r">AP '+esc(rs(c))+' · 마감 '+esc(ms(dlDay(c)))+'</span></button>'}).join('')+'</div>';
   box.querySelector('.wpp').onclick=function(){if(ix>0){S.pm=gl[ix-1];wpkDraw(id)}};
   box.querySelector('.wpn').onclick=function(){if(ix<gl.length-1){S.pm=gl[ix+1];wpkDraw(id)}};
   var q=box.querySelector('.wq');q.oninput=function(){var d=q.value.replace(/\D/g,'');if(d.length<6)return;var y=+d.slice(0,4),m=+d.slice(4,6);
@@ -1331,13 +1339,13 @@ function renderPage(v){
       api('apiSetAccessKey',KEY,v2).then(function(){if(v2){KEY=v2;try{localStorage.setItem('apKey',v2)}catch(x){}}else{KEY='-';try{localStorage.removeItem('apKey')}catch(x){}}$('smkv').value='';toast(v2?'접근 키를 바꿨어요':'접근 키를 해제했어요');renderPage('key')},function(x){toast(errText(x),true)})}}}
 function dot(i){return '<i class="td" style="background:var(--b'+(i%3+1)+')"></i>'}
 function renderDash(){
-  var C=calc(CY),cs=cycles(),late=D.now>new Date(CY+'T17:00:00+09:00').getTime(),cur=CY===D.cycle;
+  var C=calc(CY),cs=cycles(),late=D.now>dlMs(CY),cur=CY===D.cycle;
   var h='<div class="hdr"><div class="hnow" id="tmt"></div><h1 class="ttl">L.A.S AP Check</h1><div class="hwk2"><button class="wn" id="wprev" aria-label="이전 주">'+ICO.chl+'</button><button class="wc" id="wpick"><b>'+esc(wlabel(CY))+ICO.chd+'</b><span>'+esc(wsub(CY))+'</span></button><button class="wn" id="wnext" aria-label="다음 주">'+ICO.chr+'</button></div>'+jump(CY,cs)+'<div class="hdl" id="hdl"></div></div>';
   h+='<div class="seg" id="tabs"><button data-t="all" class="'+(TAB==='all'?'on':'')+'">전체</button>'+C.bs.map(function(b,i){return '<button data-t="'+i+'" class="'+(String(i)===TAB?'on':'')+'">'+dot(i)+esc(b.team)+'</button>'}).join('')+'</div>';
   h+=TAB==='all'?'<div class="mid"><div class="mh"><b>월요일 · 주간 AP 중간 리뷰</b><span>지금까지 들어온 응답 기준 · 지점별 AP 예정/미응답 포함</span></div><div class="nt"><button class="nb" id="mdi">'+ICO.mg+'<div><b>이미지 복사</b></div></button>'+RTS()+'<button class="ib" id="mds" aria-label="중간 리뷰 이미지 저장">'+ICO.dl+'</button></div></div>':'';
-  h+=TAB==='all'?'<div class="mid last"><div class="mh"><b>금요일 · 주간 AP 체크 공지</b><span>정식 리뷰용 · 전체/지점별 응답률'+(C.ml?' + 월별 통계':'')+'</span></div><div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b></div></button>'+RTS()+'<button class="ib" id="bnx" aria-label="공지문 복사" title="공지문 복사">'+ICO.tx+'</button></div></div>':'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b><span>이 지점 현황만 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="지점 이미지 저장">'+ICO.dl+'</button></div>';
+  h+=TAB==='all'?'<div class="mid last"><div class="mh"><b>'+WKD[pd(dlDay(add(CY,7))).getDay()]+'요일 · 주간 AP 체크 공지</b><span>정식 리뷰용 · 전체/지점별 응답률'+(C.ml?' + 월별 통계':'')+'</span></div><div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b></div></button>'+RTS()+'<button class="ib" id="bnx" aria-label="공지문 복사" title="공지문 복사">'+ICO.tx+'</button></div></div>'+odHTML():'<div class="nt"><button class="nb" id="bnt">'+ICO.mg+'<div><b>이미지 복사</b><span>이 지점 현황만 · 최대 화질</span></div></button>'+RTS()+'<button class="ib" id="bns" aria-label="지점 이미지 저장">'+ICO.dl+'</button></div>';
   h+=TAB==='all'?allView(C):'<div class="brv" style="--bc:var(--b'+(+TAB%3+1)+')">'+brView(C.bs[+TAB],C)+'</div>';
-  say(h);
+  say(h);odBind();
   $('tmt').textContent=nowTxt(D.now)+' 기준';$('hdl').innerHTML=(cur?'<span class="mark ac">진행 중</span>':'')+(C.me?'<span class="mark">'+nextMon(CY)+'월 예상</span>':'');
   $('wpick').onclick=openWeeks;
   var WL=cycles().filter(function(c){return c<=D.cycle}),WI=WL.indexOf(CY);$('wprev').disabled=WI>=WL.length-1;$('wnext').disabled=WI<=0;
@@ -1367,7 +1375,7 @@ function openWeeks(){
   gl.sort(function(x,y){return x.g<y.g?1:-1});
   $('wl').innerHTML=gl.map(function(G){var all=gweeks(G.g),done=G.cs.some(function(c){return calc(c).ml}),bi=TAB==='all'?-1:+TAB,mv=null;if(done){var MA=monthAvg(G.cs[0]);mv=bi<0?MA.respP:MA.bs[bi].rate}
     return '<div class="wgh"><b>'+G.l.m+'월</b><small>'+G.l.y+'</small>'+(mv!=null?'<span>월평균 <b>'+Math.round(mv)+'%</b></span>':'')+'</div>'+G.cs.map(function(c){var C=calc(c),k=all.indexOf(c)+1,rp=TAB==='all'?C.respP:C.bs[+TAB].respP;
-    return '<button class="wi nop'+(c===CY?' on':'')+'" data-c="'+c+'"><b>'+k+'주차'+(c===D.cycle?'<em class="cur">진행 중</em>':'')+(C.ml?'<em>월간 리뷰</em>':'')+(C.me?'<em>예상 계약</em>':'')+'</b><span class="r">AP '+esc(rs(c))+'<i>마감 '+esc(ms(c))+'</i></span><span class="p">'+(rp==null?'<span class="n"><b>–</b></span>':'<span class="n"><b>'+rp+'</b><small>%</small></span>')+'</span></button>'}).join('')}).join('');
+    return '<button class="wi nop'+(c===CY?' on':'')+'" data-c="'+c+'"><b>'+k+'주차'+(c===D.cycle?'<em class="cur">진행 중</em>':'')+(C.ml?'<em>월간 리뷰</em>':'')+(C.me?'<em>예상 계약</em>':'')+dlTag(c)+'</b><span class="r">AP '+esc(rs(c))+'<i>마감 '+esc(ms(dlDay(c)))+'</i></span><span class="p">'+(rp==null?'<span class="n"><b>–</b></span>':'<span class="n"><b>'+rp+'</b><small>%</small></span>')+'</span></button>'}).join('')}).join('');
   [].forEach.call($('wl').querySelectorAll('.wi'),function(b){b.onclick=function(){CY=b.dataset.c;$('wm').classList.remove('on');render();window.scrollTo(0,0)}});
   $('wm').classList.add('on');var on=$('wl').querySelector('.wi.on');if(on)on.scrollIntoView({block:'center'})}
 function ticks(a,b,d){var t=a+b+d,s='<div class="tkb">';for(var k=0;k<t;k++)s+='<i class="'+(k<a?'y':k<a+b?'n':'w')+'"></i>';return s+'</div>'}
