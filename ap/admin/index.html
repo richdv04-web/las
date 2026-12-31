@@ -741,7 +741,7 @@ function nowTxt(t){var d=new Date(t);return pad(d.getMonth()+1)+'.'+pad(d.getDat
 function today8(){var d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())}
 function errText(e){return String((e&&e.message)||e).replace(/^Error:\s*/,'')}
 var ENDPOINT='https://script.google.com/macros/s/AKfycbwwnvsnuHp2Nhpu8B7ibUr2TAZYEw-sl5JRcithcpF4MGu27SDyvU6QDZLJ1T3hVap9JQ/exec';
-function api(fn){var a=[].slice.call(arguments,1);return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error');return j.data})}
+function api(fn){var a=[].slice.call(arguments,1);if(STALE&&fn!=='apiDashboard'&&fn!=='apiAuth'&&fn!=='apiRosterLog')return Promise.reject(new Error('최신 데이터를 불러오는 중이에요. 잠시 후 다시 해주세요'));return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||'error');return j.data})}
 var _tt;function toast(t,bad){var m=$('toast');if(!m)return;m.textContent=t;m.className='toast on'+(bad?' er':'');clearTimeout(_tt);_tt=setTimeout(function(){m.className='toast'},2600)}
 function copy(t){return new Promise(function(res){
   function fb(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();res()}
@@ -1210,18 +1210,21 @@ function boot(){
   gateBind();start();document.addEventListener('visibilitychange',function(){if(!document.hidden&&LOADED&&!editing())load(true)});
   setInterval(function(){if(!document.hidden&&!document.querySelector('.mo.on')&&LOADED&&!editing())load(true)},60000)}
 function editing(){try{var t=$('smt'),w=$('smw'),a=$('sma');if(a&&a.value.trim())return true;if(t&&w&&t.value!==smFill(w.value))return true;var k=$('smkv');if(k&&k.value)return true}catch(e){}return false}
+var STALE=false;
+function dcLoad(){if(window.AP_PREVIEW)return null;try{var c=JSON.parse(localStorage.getItem('apDash')||'null');if(c&&c.d&&c.d.ok&&c.d.responses&&Date.now()-c.t<864e5*3)return c.d}catch(e){}return null}
+function applyD(d){D=d;splitPost(D);ROLE=d.role||ROLE;navShow();showSide();LOADED=true;var cs=cycles();if(!CY||cs.indexOf(CY)<0){var hv=cs.filter(function(c){return D.responses.some(function(r){return r.cycle===c})});CY=hv[0]||D.cycle||cs[0]}render()}
 function load(silent){if(!KEY)return Promise.resolve();
-  return api('apiDashboard',KEY).then(function(d){D=d;splitPost(D);ROLE=d.role||ROLE;navShow();showSide();LOADED=true;var cs=cycles();if(!CY||cs.indexOf(CY)<0){var hv=cs.filter(function(c){return D.responses.some(function(r){return r.cycle===c})});CY=hv[0]||D.cycle||cs[0]}render()},function(e){
+  return api('apiDashboard',KEY).then(function(d){if(!window.AP_PREVIEW){try{localStorage.setItem('apDash',JSON.stringify({t:Date.now(),d:d}))}catch(e){}}STALE=false;applyD(d)},function(e){
     if(/unauthorized/.test(errText(e))){var m0=TRYOPEN?'':'키가 맞지 않거나 변경됐어요';TRYOPEN=false;logout(m0);return}
     if(!silent)say('<div class="empty">불러오지 못했어요.<br>'+esc(errText(e))+'<br><br><button class="pl" onclick="load()">다시 시도</button></div>');else toast('새로고침에 실패했어요',true)})}
 
 function gateBind(){$('gb').onclick=enter;$('gk').addEventListener('keydown',function(e){if(e.key==='Enter')enter()})}
-var TRYOPEN=false;function start(){var k='';try{k=localStorage.getItem('apKey')||''}catch(e){}if(k){KEY=k;load()}else{KEY='-';TRYOPEN=true;load()}}
+var TRYOPEN=false;function start(){var k='';try{k=localStorage.getItem('apKey')||''}catch(e){}if(k){KEY=k;var c0=dcLoad();if(c0){STALE=true;try{applyD(c0)}catch(e){STALE=false;LOADED=false}}load(!!c0)}else{KEY='-';TRYOPEN=true;load()}}
 function gate(msg){$('gate').classList.add('on');$('gk').value='';$('ge').textContent=msg||'';$('gb').disabled=false;$('gh').textContent=window.AP_PREVIEW?'미리보기 · 열람 키: view / 편집 키: edit':'';setTimeout(function(){try{$('gk').focus()}catch(e){}},60)}
 function enter(){var k=$('gk').value.trim();if(!k)return;$('gb').disabled=true;$('ge').textContent='';
   api('apiAuth',k).then(function(r){KEY=k;ROLE=r.role;try{localStorage.setItem('apKey',k)}catch(e){}$('gate').classList.remove('on');say('<div class="sk"></div><div class="sk" style="width:60%"></div><div class="sk" style="height:160px;border-radius:20px"></div>');load()},
     function(e){var m=errText(e);$('ge').textContent=m==='unauthorized'?'키가 맞지 않아요':m;$('gb').disabled=false})}
-function logout(msg){KEY='';ROLE='';LOADED=false;D=null;try{localStorage.removeItem('apKey')}catch(e){}$('sm').classList.remove('on');hideSide();say('');gate(msg)}
+function logout(msg){KEY='';ROLE='';LOADED=false;D=null;STALE=false;try{localStorage.removeItem('apKey');localStorage.removeItem('apDash')}catch(e){}$('sm').classList.remove('on');hideSide();say('');gate(msg)}
 function p2(n){return ('0'+n).slice(-2)}
 function fri(c,n){var p=c.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())}
 function rosterAtJs(eff,strict){var pick=null;D.snaps.forEach(function(s){if(strict?s.eff<eff:s.eff<=eff)pick=s});if(!pick&&!strict&&D.snaps.length)pick=D.snaps[0];return pick?pick.rows:[]}
