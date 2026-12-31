@@ -528,7 +528,7 @@ body{padding-bottom:70px}
     var th=new Date(d.getTime());th.setDate(th.getDate()+6);var nm=(d.getMonth()+1)%12+1;
     $('wk').textContent=(th.getMonth()+1)+'월 '+Math.ceil(th.getDate()/7)+'주차'+(info.monthEnd?' · '+nm+'월 예상':'');
     var b=$('badge');b.classList.toggle('late',late);
-    $('badgeT').textContent='제출기한 '+md(c)+'(금) 17:00';
+    var kd=new Date(new Date(info.deadline).getTime()+9*36e5);$('badgeT').textContent=isNaN(kd)?'제출기한 '+md(c)+'(금) 17:00':'제출기한 '+(kd.getUTCMonth()+1)+'/'+kd.getUTCDate()+'('+'일월화수목금토'[kd.getUTCDay()]+') 17:00';
     var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());var dl=new Date(info.deadline);dl=new Date(dl.getFullYear(),dl.getMonth(),dl.getDate());var dd=Math.round((dl-t)/864e5);
     $('dday').textContent=late?'D+'+Math.max(0,-dd):(dd<=0?'오늘 마감':'D-'+dd);
     $('latenote').classList.toggle('on',late);$('again').style.display=late?'none':'';
